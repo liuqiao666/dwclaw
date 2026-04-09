@@ -15,7 +15,7 @@
     <artifactId>datanote</artifactId>
     <version>1.0.0</version>
     <name>DataNote</name>
-    <description>DataNote 数据开发平台</description>
+    <description>面向中小数据团队的轻量化数据研发与治理工作台</description>
 
     <properties>
         <java.version>1.8</java.version>
