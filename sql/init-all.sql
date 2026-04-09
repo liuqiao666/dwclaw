@@ -1,8 +1,8 @@
 -- ============================================================
--- DataNote 完整初始化脚本 (init-all.sql)
+-- dwclaw 完整初始化脚本 (init-all.sql)
 -- 生成时间: 2026-04-03
 -- 说明: 包含所有建表语句（无 ALTER TABLE），可直接用于全新部署
--- 顺序: 商城示例库 (01-07) → DataNote 系统表 → 示例数据
+-- 顺序: 商城示例库 (01-07) → dwclaw 系统表 → 示例数据
 -- ============================================================
 SET NAMES utf8mb4;
 SET CHARACTER SET utf8mb4;
@@ -642,10 +642,10 @@ CREATE TABLE financial_sku_cost (
 
 
 -- ============================================================
--- DataNote 系统表
+-- dwclaw 系统表
 -- ============================================================
-CREATE DATABASE IF NOT EXISTS datanote DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_general_ci;
-USE datanote;
+CREATE DATABASE IF NOT EXISTS dwclaw DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_general_ci;
+USE dwclaw;
 
 -- 数据源配置表
 CREATE TABLE IF NOT EXISTS dn_datasource (
@@ -1159,7 +1159,7 @@ INSERT INTO base_dic (dic_type, dic_code, dic_name, sort_order) VALUES
 ('rating', '2', '中评', 2),
 ('rating', '3', '差评', 3);
 
-USE datanote;
+USE dwclaw;
 
 -- 预置常用主题域
 INSERT INTO dn_subject (name, parent_id, layer, sort_order) VALUES
@@ -1180,9 +1180,9 @@ INSERT INTO dn_subject (name, parent_id, layer, sort_order) VALUES
 ('画像', 2, 'ALL', 3);
 
 -- ============================================================
--- DataNote 默认数据（文件夹 + 数据源 + 同步任务 + 示例脚本）
+-- dwclaw 默认数据（文件夹 + 数据源 + 同步任务 + 示例脚本）
 -- ============================================================
-USE datanote;
+USE dwclaw;
 
 -- 默认数据源：本地 MySQL（Docker 环境指向容器内 MySQL）
 INSERT INTO dn_datasource (name, type, host, port, username, password, database_name, status, created_by)

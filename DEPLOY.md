@@ -1,16 +1,16 @@
-# DataNote 部署指南
+# dwclaw 部署指南
 
 ## 部署流程
 
 ```
-datanote.conf                      ← 共享配置文件（端口、密码、模式等）
+dwclaw.conf                      ← 共享配置文件（端口、密码、模式等）
      ↓              ↓                    ↓
-setup-hive.sh    setup-datax.sh     setup-datanote.sh
-第一步：集群环境  第二步：DataX(可选)  第三步：DataNote
+setup-hive.sh    setup-datax.sh     setup-dwclaw.sh
+第一步：集群环境  第二步：DataX(可选)  第三步：dwclaw
 （必装）          （按需开关）         （必装）
 ```
 
-三个脚本共享 `datanote.conf` 配置文件。端口冲突、DataX 模式切换等会自动写入配置，下游脚本自动读取。
+三个脚本共享 `dwclaw.conf` 配置文件。端口冲突、DataX 模式切换等会自动写入配置，下游脚本自动读取。
 
 ---
 
@@ -26,8 +26,8 @@ setup-hive.sh    setup-datax.sh     setup-datanote.sh
 ### 执行
 
 ```bash
-git clone https://github.com/datanote1018/datanote.git
-cd datanote
+git clone https://github.com/liuqiao666/dwclaw.git
+cd dwclaw
 ./setup-hive.sh
 ```
 
@@ -52,15 +52,15 @@ cd datanote
 
 | 服务 | 容器名 | 宿主机端口 |
 |------|--------|-----------|
-| MySQL | datanote-mysql | 3306 |
-| HDFS NameNode | datanote-namenode | 9870（Web UI）/ 8020（RPC） |
-| HDFS DataNode | datanote-datanode | - |
-| Hive Metastore | datanote-metastore | 9083 |
-| HiveServer2 | datanote-hiveserver2 | 10800 |
+| MySQL | dwclaw-mysql | 3306 |
+| HDFS NameNode | dwclaw-namenode | 9870（Web UI）/ 8020（RPC） |
+| HDFS DataNode | dwclaw-datanode | - |
+| Hive Metastore | dwclaw-metastore | 9083 |
+| HiveServer2 | dwclaw-hiveserver2 | 10800 |
 
 ---
 
-## 第二步：安装 DataNote
+## 第二步：安装 dwclaw
 
 ### 前提
 
@@ -70,7 +70,7 @@ cd datanote
 ### 执行
 
 ```bash
-./setup-datanote.sh
+./setup-dwclaw.sh
 ```
 
 脚本会自动：检查 Java → 检查 MySQL → 编译 JAR（首次）→ 初始化数据库（首次）→ 启动
@@ -104,15 +104,15 @@ cd datanote
 
 | 命令 | 说明 |
 |------|------|
-| `./setup-datanote.sh` | 启动 DataNote |
-| `./setup-datanote.sh stop` | 停止 DataNote |
+| `./setup-dwclaw.sh` | 启动 dwclaw |
+| `./setup-dwclaw.sh stop` | 停止 dwclaw |
 
 ### 文件说明
 
 | 文件 | 路径 |
 |------|------|
-| JAR 包 | `./target/datanote-1.0.0.jar` |
-| 运行日志 | `/tmp/datanote.log` |
+| JAR 包 | `./target/dwclaw-1.0.0.jar` |
+| 运行日志 | `/tmp/dwclaw.log` |
 | 初始化 SQL | `./sql/init-all.sql` |
 
 ---
@@ -120,10 +120,10 @@ cd datanote
 ## 常见问题
 
 **Q: setup-hive.sh test 失败？**
-检查容器是否都在运行：`docker ps`。查看 HiveServer2 日志：`docker logs datanote-hiveserver2`
+检查容器是否都在运行：`docker ps`。查看 HiveServer2 日志：`docker logs dwclaw-hiveserver2`
 
-**Q: DataNote 启动后页面打不开？**
-查看日志：`tail -50 /tmp/datanote.log`，通常是 MySQL 连接问题。
+**Q: dwclaw 启动后页面打不开？**
+查看日志：`tail -50 /tmp/dwclaw.log`，通常是 MySQL 连接问题。
 
 **Q: 已有环境怎么知道 Hive 的连接信息？**
 问集群管理员，或查看 HiveServer2 所在机器的 `/etc/hive/conf/hive-site.xml`。

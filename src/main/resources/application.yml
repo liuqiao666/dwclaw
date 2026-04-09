@@ -1,5 +1,5 @@
 # ============================================================
-#  DataNote 配置文件
+#  dwclaw 配置文件
 #  开源部署时请根据实际环境修改以下配置
 # ============================================================
 
@@ -11,7 +11,7 @@ spring:
   main:
     allow-circular-references: true  # TaskSchedulerService <-> TaskExecutionService 循环依赖
   datasource:
-    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/datanote?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/dwclaw?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -45,13 +45,13 @@ dolphin:
   project-code: ${DS_PROJECT_CODE:0}
   tenant-code: ${DS_TENANT_CODE:default}
 
-# -------------------- DataNote 配置 --------------------
-datanote:
+# -------------------- dwclaw 配置 --------------------
+dwclaw:
   crypto:
-    key: ${DATANOTE_CRYPTO_KEY:}
+    key: ${DWCLAW_CRYPTO_KEY:}
   auth:
-    username: ${DATANOTE_USERNAME:admin}
-    password: ${DATANOTE_PASSWORD:}
+    username: ${DWCLAW_USERNAME:admin}
+    password: ${DWCLAW_PASSWORD:}
   ai:
     api-key: ${CLAUDE_API_KEY:}
     model: ${CLAUDE_MODEL:claude-sonnet-4-6}

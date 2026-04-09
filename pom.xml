@@ -11,10 +11,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.datanote</groupId>
-    <artifactId>datanote</artifactId>
+    <groupId>com.dwclaw</groupId>
+    <artifactId>dwclaw</artifactId>
     <version>1.0.0</version>
-    <name>DataNote</name>
+    <name>dwclaw</name>
     <description>面向中小数据团队的轻量化数据研发与治理工作台</description>
 
     <properties>

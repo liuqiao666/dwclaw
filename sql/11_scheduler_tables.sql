@@ -1,4 +1,4 @@
--- DataNote 自研调度系统表
+-- dwclaw 自研调度系统表
 
 -- 任务依赖关系表（通过解析 SQL 自动计算）
 CREATE TABLE IF NOT EXISTS dn_task_dependency (

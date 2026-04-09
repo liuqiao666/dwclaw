@@ -1,6 +1,6 @@
 <div align="center">
 
-# DataNote
+# dwclaw
 
 ### 面向中小数据团队的轻量化数据研发工作台
 ### Lightweight Data Engineering Workspace for Small and Mid-Sized Teams
@@ -11,7 +11,7 @@ Bring **data ingestion, SQL development, scheduling, metadata governance, data q
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Java](https://img.shields.io/badge/Java-8+-orange.svg)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7-green.svg)](https://spring.io/projects/spring-boot)
-[![Stars](https://img.shields.io/github/stars/datanote1018/datanote?style=social)](https://github.com/datanote1018/datanote/stargazers)
+[![Stars](https://img.shields.io/github/stars/liuqiao666/dwclaw?style=social)](https://github.com/liuqiao666/dwclaw/stargazers)
 
 <a href="#overview">Overview / 项目简介</a> ·
 <a href="#features">Features / 功能概览</a> ·
@@ -30,8 +30,8 @@ Bring **data ingestion, SQL development, scheduling, metadata governance, data q
 很多数据平台的问题不是功能不够，而是 **部署太重、链路太长、系统太散**。  
 The challenge with many data platforms is not missing features, but **heavy deployment, fragmented workflows, and high adoption cost**.
 
-DataNote 的目标很直接：**用更低的部署成本，提供一套更完整的数据研发闭环。**  
-DataNote aims to deliver **a more complete data engineering workflow with lower deployment and maintenance cost**.
+dwclaw 的目标很直接：**用更低的部署成本，提供一套更完整的数据研发闭环。**  
+dwclaw aims to deliver **a more complete data engineering workflow with lower deployment and maintenance cost**.
 
 它采用 **Spring Boot 单体后端 + 极简前端页面** 的方式，将常见的数据研发能力收拢到一个系统中。  
 It uses a **Spring Boot monolith plus lightweight front-end pages** to keep common data engineering capabilities inside one system.
@@ -43,7 +43,7 @@ It works well as:
 - 部门级数据工作台 / A department-level data workspace
 - 数仓原型、PoC、教学与演示环境 / A good fit for prototypes, PoCs, demos, and teaching
 
-## Why DataNote | 为什么选择 DataNote
+## Why dwclaw | 为什么选择 dwclaw
 
 - **轻量部署 / Lightweight deployment**：核心能力集中在一个应用内，更容易安装、启动和维护  
   Keep the core workflow in a single application to reduce setup and ops overhead.
@@ -72,8 +72,8 @@ It works well as:
 
 ## Who Is It For | 适合谁
 
-如果你正在寻找的是一个 **不想先搭复杂中台**、但又希望快速跑通数据研发主链路的项目，DataNote 会更容易上手。  
-If you want a project that helps you **avoid building a heavyweight platform first** while still covering the core data workflow, DataNote is a practical fit.
+如果你正在寻找的是一个 **不想先搭复杂中台**、但又希望快速跑通数据研发主链路的项目，dwclaw 会更容易上手。  
+If you want a project that helps you **avoid building a heavyweight platform first** while still covering the core data workflow, dwclaw is a practical fit.
 
 典型场景包括：  
 Typical use cases include:
@@ -87,7 +87,7 @@ Typical use cases include:
 
 ```mermaid
 flowchart LR
-    A["Browser / 浏览器"] --> B["DataNote<br/>Spring Boot App / 应用"]
+    A["Browser / 浏览器"] --> B["dwclaw<br/>Spring Boot App / 应用"]
     B --> C["MySQL<br/>Metadata Store / 元数据存储"]
     B --> D["Hive<br/>Warehouse Engine / 数仓执行"]
     B --> E["DataX<br/>Sync Engine / 同步引擎"]
@@ -113,8 +113,8 @@ flowchart LR
 Recommended setup order: **base environment → sync component → platform startup**.
 
 ```bash
-git clone https://github.com/datanote1018/datanote.git
-cd datanote
+git clone https://github.com/liuqiao666/dwclaw.git
+cd dwclaw
 
 # 第一步 / Step 1：安装 Hadoop + Hive（如已有环境可跳过 / skip if already prepared）
 ./setup-hive.sh
@@ -123,8 +123,8 @@ cd datanote
 # 第二步 / Step 2：安装 DataX（如需数据同步能力 / if sync is needed）
 ./setup-datax.sh start
 
-# 第三步 / Step 3：安装并启动 DataNote / install and start DataNote
-./setup-datanote.sh
+# 第三步 / Step 3：安装并启动 dwclaw / install and start dwclaw
+./setup-dwclaw.sh
 ```
 
 启动后访问 / Open after startup:
@@ -160,8 +160,8 @@ Recommended initial setup:
 ## Repository Layout | 目录结构
 
 ```text
-datanote/
-├── src/main/java/com/datanote/
+dwclaw/
+├── src/main/java/com/dwclaw/
 │   ├── controller/    # 接口入口层 / API entry layer
 │   ├── service/       # 业务服务层 / service layer
 │   ├── mapper/        # 数据访问层 / data access layer
@@ -177,7 +177,7 @@ datanote/
 ├── docker/            # Hive 相关 Docker 配置 / Docker resources for Hive
 ├── setup-hive.sh      # Hive 环境安装脚本 / Hive setup script
 ├── setup-datax.sh     # DataX 安装脚本 / DataX setup script
-├── setup-datanote.sh  # 平台安装与启动脚本 / platform setup script
+├── setup-dwclaw.sh  # 平台安装与启动脚本 / platform setup script
 ├── ARCHITECTURE.md    # 架构说明 / architecture notes
 ├── DEPLOY.md          # 部署说明 / deployment guide
 └── pom.xml

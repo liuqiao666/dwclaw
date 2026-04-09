@@ -12,20 +12,20 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-CONF_FILE="$SCRIPT_DIR/datanote.conf"
+CONF_FILE="$SCRIPT_DIR/dwclaw.conf"
 
 # ---------- 加载配置 ----------
 if [ ! -f "$CONF_FILE" ]; then
   echo "配置文件不存在，正在生成默认配置: $CONF_FILE"
   cat > "$CONF_FILE" <<'CONF'
-# DataNote 部署配置（两个脚本共享）
+# dwclaw 部署配置（两个脚本共享）
 MYSQL_HOST=127.0.0.1
 MYSQL_PORT=3306
 MYSQL_PASSWORD=root
 HIVE_PORT=10800
 HDFS_WEB_PORT=9870
-DATANOTE_PORT=8099
-NETWORK=datanote-net
+DWCLAW_PORT=8099
+NETWORK=dwclaw-net
 CONF
 fi
 
@@ -43,7 +43,7 @@ error() { echo -e "${RED}[ERROR]${NC} $1"; }
 # ---------- 停止 ----------
 if [ "$1" = "stop" ]; then
   info "停止 Hive 环境..."
-  for c in datanote-hiveserver2 datanote-metastore datanote-datanode datanote-namenode datanote-mysql; do
+  for c in dwclaw-hiveserver2 dwclaw-metastore dwclaw-datanode dwclaw-namenode dwclaw-mysql; do
     docker stop $c 2>/dev/null && docker rm $c 2>/dev/null && info "已停止 $c" || true
   done
   info "全部停止"
@@ -53,10 +53,10 @@ fi
 # ---------- 清理 ----------
 if [ "$1" = "clean" ]; then
   info "停止并清理所有容器和数据..."
-  for c in datanote-hiveserver2 datanote-metastore datanote-datanode datanote-namenode datanote-mysql; do
+  for c in dwclaw-hiveserver2 dwclaw-metastore dwclaw-datanode dwclaw-namenode dwclaw-mysql; do
     docker stop $c 2>/dev/null && docker rm $c 2>/dev/null || true
   done
-  docker volume rm datanote-mysql-data datanote-namenode-data datanote-datanode-data 2>/dev/null || true
+  docker volume rm dwclaw-mysql-data dwclaw-namenode-data dwclaw-datanode-data 2>/dev/null || true
   docker network rm $NETWORK 2>/dev/null || true
   info "清理完成"
   exit 0
@@ -65,20 +65,20 @@ fi
 # ---------- 测试连接 ----------
 if [ "$1" = "test" ]; then
   info "测试 HiveServer2 连接..."
-  docker exec datanote-hiveserver2 beeline -u 'jdbc:hive2://localhost:10000/default;auth=noSasl' -e 'SHOW DATABASES;' 2>/dev/null
+  docker exec dwclaw-hiveserver2 beeline -u 'jdbc:hive2://localhost:10000/default;auth=noSasl' -e 'SHOW DATABASES;' 2>/dev/null
   if [ $? -eq 0 ]; then
     info "HiveServer2 连接正常！"
     echo ""
-    echo "  连接信息（配置 DataNote 时使用）："
+    echo "  连接信息（配置 dwclaw 时使用）："
     echo "  ─────────────────────────────────"
     echo "  HiveServer2:  localhost:${HIVE_PORT}"
     echo "  认证方式:      NOSASL"
     echo "  HDFS NameNode: hdfs://localhost:8020"
     echo "  MySQL:         localhost:${MYSQL_PORT} (root / ${MYSQL_PASSWORD})"
     echo ""
-    info "Hive 环境就绪，可以运行 ./setup-datanote.sh 安装 DataNote"
+    info "Hive 环境就绪，可以运行 ./setup-dwclaw.sh 安装 dwclaw"
   else
-    error "HiveServer2 连接失败，请检查容器日志：docker logs datanote-hiveserver2"
+    error "HiveServer2 连接失败，请检查容器日志：docker logs dwclaw-hiveserver2"
   fi
   exit 0
 fi
@@ -113,7 +113,7 @@ check_port() {
       # 更新配置文件
       sed -i '' "s/^${conf_key}=.*/${conf_key}=${new_port}/" "$CONF_FILE" 2>/dev/null || \
       sed -i "s/^${conf_key}=.*/${conf_key}=${new_port}/" "$CONF_FILE"
-      info "已将 ${name} 端口改为 ${new_port}（已写入 datanote.conf）"
+      info "已将 ${name} 端口改为 ${new_port}（已写入 dwclaw.conf）"
       eval "${conf_key}=${new_port}"
       return 0  # 继续启动
     elif [ "$choice" = "2" ]; then
@@ -129,7 +129,7 @@ check_port() {
 
 SKIP_MYSQL=false
 # 只在首次创建 MySQL 容器时检测端口，重跑时 Docker 自己占着端口不算冲突
-if ! docker ps -a --format '{{.Names}}' | grep -q datanote-mysql; then
+if ! docker ps -a --format '{{.Names}}' | grep -q dwclaw-mysql; then
   check_port $MYSQL_PORT "MySQL" "MYSQL_PORT" || SKIP_MYSQL=true
 fi
 
@@ -170,18 +170,18 @@ wait_for() {
 # ==================== 1. MySQL ====================
 if [ "$SKIP_MYSQL" = "true" ]; then
   info "使用本地 MySQL（端口 ${MYSQL_PORT}）"
-elif docker ps -a --format '{{.Names}}' | grep -q datanote-mysql; then
+elif docker ps -a --format '{{.Names}}' | grep -q dwclaw-mysql; then
   info "MySQL 已存在，跳过"
 else
   info "启动 MySQL（端口 ${MYSQL_PORT}）..."
   docker run -d \
-    --name datanote-mysql \
+    --name dwclaw-mysql \
     --network $NETWORK \
     --hostname mysql \
     -p ${MYSQL_PORT}:3306 \
     -e MYSQL_ROOT_PASSWORD=$MYSQL_PASSWORD \
-    -e MYSQL_DATABASE=datanote \
-    -v datanote-mysql-data:/var/lib/mysql \
+    -e MYSQL_DATABASE=dwclaw \
+    -v dwclaw-mysql-data:/var/lib/mysql \
     -v "$SCRIPT_DIR/sql/init-all.sql":/docker-entrypoint-initdb.d/01_init.sql \
     --restart unless-stopped \
     mysql:8.0 \
@@ -190,23 +190,23 @@ else
     --default-authentication-plugin=mysql_native_password
 
   echo -n "等待 MySQL 启动"
-  wait_for "MySQL" "docker exec datanote-mysql mysqladmin ping -h localhost -p$MYSQL_PASSWORD" 20
+  wait_for "MySQL" "docker exec dwclaw-mysql mysqladmin ping -h localhost -p$MYSQL_PASSWORD" 20
 fi
 
 # ==================== 2. HDFS NameNode ====================
-if docker ps -a --format '{{.Names}}' | grep -q datanote-namenode; then
+if docker ps -a --format '{{.Names}}' | grep -q dwclaw-namenode; then
   info "NameNode 已存在，跳过"
 else
   # 初始化卷权限（只 chown，不创建 current 子目录，否则镜像会跳过格式化）
   info "初始化 HDFS NameNode 数据卷..."
   docker run --rm --user root \
-    -v datanote-namenode-data:/data \
+    -v dwclaw-namenode-data:/data \
     apache/hadoop:3 \
     bash -c "chown -R hadoop:hadoop /data" 2>/dev/null || true
 
   info "启动 HDFS NameNode..."
   docker run -d \
-    --name datanote-namenode \
+    --name dwclaw-namenode \
     --network $NETWORK \
     --hostname namenode \
     -p ${HDFS_WEB_PORT}:9870 \
@@ -215,7 +215,7 @@ else
     -e CORE-SITE.XML_fs.defaultFS="hdfs://namenode:8020" \
     -e HDFS-SITE.XML_dfs.replication=1 \
     -e HDFS-SITE.XML_dfs.permissions.enabled=false \
-    -v datanote-namenode-data:/tmp/hadoop-hadoop/dfs/name \
+    -v dwclaw-namenode-data:/tmp/hadoop-hadoop/dfs/name \
     --restart unless-stopped \
     apache/hadoop:3 \
     hdfs namenode
@@ -224,45 +224,45 @@ else
 fi
 
 # ==================== 3. HDFS DataNode ====================
-if docker ps -a --format '{{.Names}}' | grep -q datanote-datanode; then
+if docker ps -a --format '{{.Names}}' | grep -q dwclaw-datanode; then
   info "DataNode 已存在，跳过"
 else
   # 初始化卷权限和目录结构
   info "初始化 HDFS DataNode 数据卷..."
   docker run --rm --user root \
-    -v datanote-datanode-data:/data \
+    -v dwclaw-datanode-data:/data \
     apache/hadoop:3 \
     bash -c "mkdir -p /data && chown -R hadoop:hadoop /data" 2>/dev/null || true
 
   info "启动 HDFS DataNode..."
   docker run -d \
-    --name datanote-datanode \
+    --name dwclaw-datanode \
     --network $NETWORK \
     --hostname datanode \
     -e CORE-SITE.XML_fs.defaultFS="hdfs://namenode:8020" \
     -e HDFS-SITE.XML_dfs.replication=1 \
-    -v datanote-datanode-data:/tmp/hadoop-hadoop/dfs/data \
+    -v dwclaw-datanode-data:/tmp/hadoop-hadoop/dfs/data \
     --restart unless-stopped \
     apache/hadoop:3 \
     hdfs datanode
 
   echo -n "等待 HDFS 就绪"
-  wait_for "HDFS" "docker exec datanote-namenode hdfs dfs -ls /" 20
+  wait_for "HDFS" "docker exec dwclaw-namenode hdfs dfs -ls /" 20
 fi
 
 # 初始化 HDFS 目录
 info "初始化 HDFS 目录..."
-docker exec datanote-namenode hdfs dfs -mkdir -p /user/hive/warehouse 2>/dev/null || true
-docker exec datanote-namenode hdfs dfs -mkdir -p /tmp 2>/dev/null || true
-docker exec datanote-namenode hdfs dfs -mkdir -p /tmp/hive 2>/dev/null || true
-docker exec datanote-namenode hdfs dfs -chmod -R 777 /user/hive/warehouse 2>/dev/null || true
-docker exec datanote-namenode hdfs dfs -chmod -R 777 /tmp 2>/dev/null || true
-docker exec datanote-namenode hdfs dfs -chmod -R 777 /tmp/hive 2>/dev/null || true
+docker exec dwclaw-namenode hdfs dfs -mkdir -p /user/hive/warehouse 2>/dev/null || true
+docker exec dwclaw-namenode hdfs dfs -mkdir -p /tmp 2>/dev/null || true
+docker exec dwclaw-namenode hdfs dfs -mkdir -p /tmp/hive 2>/dev/null || true
+docker exec dwclaw-namenode hdfs dfs -chmod -R 777 /user/hive/warehouse 2>/dev/null || true
+docker exec dwclaw-namenode hdfs dfs -chmod -R 777 /tmp 2>/dev/null || true
+docker exec dwclaw-namenode hdfs dfs -chmod -R 777 /tmp/hive 2>/dev/null || true
 
 # YARN 不启动（Tez local mode 不需要，省资源）
 
 # ==================== 6. Hive Metastore ====================
-if docker ps -a --format '{{.Names}}' | grep -q datanote-metastore; then
+if docker ps -a --format '{{.Names}}' | grep -q dwclaw-metastore; then
   info "Hive Metastore 已存在，跳过"
 else
   # Metastore 连接的 MySQL：Docker 内走容器网络（mysql:3306），本地走 host.docker.internal:实际端口
@@ -276,7 +276,7 @@ else
 
   info "启动 Hive Metastore..."
   docker run -d \
-    --name datanote-metastore \
+    --name dwclaw-metastore \
     --network $NETWORK \
     --hostname metastore \
     -p 9083:9083 \
@@ -301,12 +301,12 @@ else
 fi
 
 # ==================== 5. HiveServer2 ====================
-if docker ps -a --format '{{.Names}}' | grep -q datanote-hiveserver2; then
+if docker ps -a --format '{{.Names}}' | grep -q dwclaw-hiveserver2; then
   info "HiveServer2 已存在，跳过"
 else
   info "启动 HiveServer2..."
   docker run -d \
-    --name datanote-hiveserver2 \
+    --name dwclaw-hiveserver2 \
     --network $NETWORK \
     --hostname hiveserver2 \
     -p ${HIVE_PORT}:10000 \
@@ -328,13 +328,13 @@ else
     apache/hive:3.1.3
 
   echo -n "等待 HiveServer2 就绪"
-  wait_for "HiveServer2" "docker exec datanote-hiveserver2 beeline -u 'jdbc:hive2://localhost:10000/default;auth=noSasl' -e 'SELECT 1;'" 30
+  wait_for "HiveServer2" "docker exec dwclaw-hiveserver2 beeline -u 'jdbc:hive2://localhost:10000/default;auth=noSasl' -e 'SELECT 1;'" 30
 fi
 
 # 创建数仓分层库
 info "创建数仓分层库（ods/dwd/dws/ads/dim）..."
 for db in ods dwd dws ads dim; do
-  docker exec datanote-hiveserver2 beeline -u 'jdbc:hive2://localhost:10000/default;auth=noSasl' \
+  docker exec dwclaw-hiveserver2 beeline -u 'jdbc:hive2://localhost:10000/default;auth=noSasl' \
     -e "CREATE DATABASE IF NOT EXISTS $db;" 2>/dev/null || true
 done
 
@@ -349,5 +349,5 @@ echo "  MySQL:        localhost:${MYSQL_PORT} (root / ${MYSQL_PASSWORD})"
 echo ""
 echo "  配置文件：$CONF_FILE"
 echo "  验证：./setup-hive.sh test"
-echo "  下一步：./setup-datanote.sh"
+echo "  下一步：./setup-dwclaw.sh"
 echo "============================================"

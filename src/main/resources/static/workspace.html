@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DataNote - 数据开发平台</title>
+<title>dwclaw - 数据开发平台</title>
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
@@ -2961,7 +2961,7 @@ html, body {
 <div class="dev-header">
   <a class="logo" href="#/home">
     <svg viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="5" fill="#1890ff"/><path d="M8 9h12M8 14h8M8 19h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-    DataNote
+    dwclaw
   </a>
   <nav class="header-tabs">
     <a class="header-tab" href="#/home" data-route="home">
@@ -4245,7 +4245,7 @@ html, body {
     <!-- 问候区 -->
     <div style="margin-bottom:32px;">
       <div id="homeGreeting" style="font-size:22px;font-weight:700;color:var(--text-primary);"></div>
-      <div style="font-size:13px;color:var(--text-muted);margin-top:6px;">DataNote · 轻量级数据开发与治理平台</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:6px;">dwclaw · 轻量级数据开发与治理平台</div>
     </div>
 
     <!-- 核心指标 -->
@@ -6459,7 +6459,7 @@ function _initMonacoAfterLoader() {
   });
   require(['vs/editor/editor.main'], function() {
     // 定义暗色主题
-    monaco.editor.defineTheme('datanote-dark', {
+    monaco.editor.defineTheme('dwclaw-dark', {
       base: 'vs',
       inherit: true,
       rules: [],
@@ -6476,7 +6476,7 @@ function _initMonacoAfterLoader() {
     monacoEditor = monaco.editor.create(document.getElementById('monacoContainer'), {
       value: '-- 请在左侧选择或新建脚本',
       language: 'sql',
-      theme: 'datanote-dark',
+      theme: 'dwclaw-dark',
       fontSize: 13,
       fontFamily: "'SF Mono', 'Fira Code', 'Consolas', monospace",
       minimap: { enabled: false },
@@ -6583,7 +6583,7 @@ function formatSqlInEditor(ed) {
     range = model.getFullModelRange();
   }
 
-  var formatted = formatSqlDataNote(sql);
+  var formatted = formatSqlDwclaw(sql);
   if (formatted === sql) return; // 没变化不操作
 
   // 用 executeEdits 替换，保留 undo 历史（Cmd+Z 可撤回）
@@ -6591,11 +6591,11 @@ function formatSqlInEditor(ed) {
 }
 
 /**
- * DataNote SQL 格式化引擎 v2
+ * dwclaw SQL 格式化引擎 v2
  * 规范：关键字左对齐、逗号在前、子查询括号各占一行、注释安全
  * 格式化只改缩进和换行，不改 SQL 内容
  */
-function formatSqlDataNote(sql) {
+function formatSqlDwclaw(sql) {
   if (!sql || !sql.trim()) return sql;
 
   // 按分号拆分多条语句，分别格式化
@@ -7063,7 +7063,7 @@ function testDatasource() {
 }
 
 // ===== File tree loading =====
-var FILE_TREE_OPEN_STATE_KEY = 'datanote:fileTreeOpenFolders';
+var FILE_TREE_OPEN_STATE_KEY = 'dwclaw:fileTreeOpenFolders';
 
 function getOpenFolderState() {
   try {
