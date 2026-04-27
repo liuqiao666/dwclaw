@@ -2,11 +2,14 @@ package com.datanote.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.datanote.config.HiveConfig;
+import com.datanote.mapper.DnColumnMetaMapper;
+import com.datanote.mapper.DnDatasourceMapper;
 import com.datanote.mapper.DnSearchHistoryMapper;
 import com.datanote.mapper.DnTableCommentMapper;
 import com.datanote.mapper.DnTableFavoriteMapper;
 import com.datanote.mapper.DnTableMetaMapper;
 import com.datanote.model.*;
+import com.datanote.util.CryptoUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +19,7 @@ import com.datanote.util.ProcessUtil;
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
@@ -26,15 +30,23 @@ import java.util.*;
 @RequiredArgsConstructor
 public class DataMapService {
 
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
     private final AiAssistService aiAssistService;
     private final HiveConfig hiveConfig;
+    private final MetadataService metadataService;
     private final DnTableCommentMapper tableCommentMapper;
     private final DnTableFavoriteMapper tableFavoriteMapper;
     private final DnSearchHistoryMapper searchHistoryMapper;
     private final DnTableMetaMapper tableMetaMapper;
+    private final DnColumnMetaMapper columnMetaMapper;
+    private final DnDatasourceMapper datasourceMapper;
 
     @Value("${hive.warehouse}")
     private String hiveWarehouse;
+
+    @Value("${datanote.crypto.key:}")
+    private String cryptoKey;
 
     /** 排除的 Hive 系统库 */
     private static final Set<String> SYS_DBS = new HashSet<String>(Arrays.asList(
@@ -47,6 +59,21 @@ public class DataMapService {
      * 获取 Hive 数据库列表（排除系统库）
      */
     public List<String> getHiveDatabases() throws SQLException {
+        if (!hiveConfig.isHiveAvailable()) {
+            DnDatasource liveDatasource = getLiveQueryDatasource();
+            if (liveDatasource != null) {
+                return metadataService.getDatabasesByConnection(
+                        liveDatasource.getType(),
+                        liveDatasource.getHost(),
+                        resolveDatasourcePort(liveDatasource),
+                        liveDatasource.getDatabaseName(),
+                        liveDatasource.getUsername(),
+                        resolveDatasourcePassword(liveDatasource));
+            }
+        }
+        if (!hiveConfig.isHiveAvailable()) {
+            return getLocalDatabases();
+        }
         List<String> dbs = new ArrayList<String>();
         try (Connection conn = hiveConfig.getConnection();
              Statement stmt = conn.createStatement();
@@ -65,6 +92,22 @@ public class DataMapService {
      * 获取 Hive 指定库的表列表
      */
     public List<String> getHiveTables(String db) throws SQLException {
+        if (!hiveConfig.isHiveAvailable()) {
+            DnDatasource liveDatasource = getLiveQueryDatasource();
+            if (liveDatasource != null) {
+                return metadataService.getTablesByConnection(
+                        liveDatasource.getType(),
+                        liveDatasource.getHost(),
+                        resolveDatasourcePort(liveDatasource),
+                        liveDatasource.getDatabaseName(),
+                        liveDatasource.getUsername(),
+                        resolveDatasourcePassword(liveDatasource),
+                        db);
+            }
+        }
+        if (!hiveConfig.isHiveAvailable()) {
+            return getLocalTables(db);
+        }
         List<String> tables = new ArrayList<String>();
         try (Connection conn = hiveConfig.getConnection();
              Statement stmt = conn.createStatement();
@@ -80,6 +123,23 @@ public class DataMapService {
      * 获取 Hive 指定表的字段信息
      */
     public List<ColumnInfo> getHiveColumns(String db, String table) throws SQLException {
+        if (!hiveConfig.isHiveAvailable()) {
+            DnDatasource liveDatasource = getLiveQueryDatasource();
+            if (liveDatasource != null) {
+                return metadataService.getColumnsByConnection(
+                        liveDatasource.getType(),
+                        liveDatasource.getHost(),
+                        resolveDatasourcePort(liveDatasource),
+                        liveDatasource.getDatabaseName(),
+                        liveDatasource.getUsername(),
+                        resolveDatasourcePassword(liveDatasource),
+                        db,
+                        table);
+            }
+        }
+        if (!hiveConfig.isHiveAvailable()) {
+            return getLocalColumns(db, table);
+        }
         List<ColumnInfo> columns = new ArrayList<ColumnInfo>();
         try (Connection conn = hiveConfig.getConnection();
              Statement stmt = conn.createStatement();
@@ -106,6 +166,9 @@ public class DataMapService {
     // ========== 搜索 ==========
 
     public List<Map<String, Object>> searchTables(String keyword) throws SQLException {
+        if (!hiveConfig.isHiveAvailable()) {
+            return searchLocalTables(keyword);
+        }
         List<Map<String, Object>> allTables = getAllTablesSummary();
         List<Map<String, Object>> matched = new ArrayList<Map<String, Object>>();
         String kw = keyword.toLowerCase();
@@ -155,6 +218,9 @@ public class DataMapService {
      * 获取所有 Hive 表的摘要信息
      */
     public List<Map<String, Object>> getAllTablesSummary() throws SQLException {
+        if (!hiveConfig.isHiveAvailable()) {
+            return getLocalTablesSummary();
+        }
         List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
         List<String> dbs = getHiveDatabases();
         try (Connection conn = hiveConfig.getConnection();
@@ -175,6 +241,416 @@ public class DataMapService {
             }
         }
         return result;
+    }
+
+    private List<String> getLocalDatabases() {
+        QueryWrapper<DnTableMeta> qw = new QueryWrapper<DnTableMeta>();
+        qw.select("distinct database_name").orderByAsc("database_name");
+        List<Map<String, Object>> rows = tableMetaMapper.selectMaps(qw);
+        List<String> result = new ArrayList<String>();
+        for (Map<String, Object> row : rows) {
+            Object db = row.get("database_name");
+            if (db != null) {
+                result.add(String.valueOf(db));
+            }
+        }
+        return result;
+    }
+
+    private List<String> getLocalTables(String db) {
+        QueryWrapper<DnTableMeta> qw = new QueryWrapper<DnTableMeta>();
+        qw.eq("database_name", db).orderByAsc("table_name");
+        List<DnTableMeta> metas = tableMetaMapper.selectList(qw);
+        List<String> result = new ArrayList<String>();
+        for (DnTableMeta meta : metas) {
+            result.add(meta.getTableName());
+        }
+        return result;
+    }
+
+    private List<ColumnInfo> getLocalColumns(String db, String table) {
+        Long tableMetaId = findTableMetaId(db, table);
+        if (tableMetaId == null) {
+            return Collections.emptyList();
+        }
+        QueryWrapper<DnColumnMeta> qw = new QueryWrapper<DnColumnMeta>();
+        qw.eq("table_meta_id", tableMetaId).orderByAsc("ordinal_position").orderByAsc("id");
+        List<DnColumnMeta> metas = columnMetaMapper.selectList(qw);
+        List<ColumnInfo> result = new ArrayList<ColumnInfo>();
+        for (DnColumnMeta meta : metas) {
+            ColumnInfo col = new ColumnInfo();
+            col.setName(meta.getColumnName());
+            col.setType(meta.getDataType() != null ? meta.getDataType() : "string");
+            col.setComment(meta.getColumnComment() != null ? meta.getColumnComment() : "");
+            col.setKey("");
+            col.setNullable(meta.getIsNullable() != null ? meta.getIsNullable() : "YES");
+            col.setExtra("");
+            col.setHiveType(col.getType());
+            result.add(col);
+        }
+        return result;
+    }
+
+    private List<Map<String, Object>> getLocalTablesSummary() {
+        List<DnTableMeta> metas = tableMetaMapper.selectList(
+                new QueryWrapper<DnTableMeta>().orderByAsc("database_name").orderByAsc("table_name"));
+        Map<Long, Long> columnCountMap = getLocalColumnCountMap();
+        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
+        for (DnTableMeta meta : metas) {
+            result.add(buildLocalTableSummaryRow(meta, columnCountMap.get(meta.getId())));
+        }
+        return result;
+    }
+
+    private List<Map<String, Object>> searchLocalTables(String keyword) {
+        String kw = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
+        if (kw.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<DnTableMeta> metas = tableMetaMapper.selectList(
+                new QueryWrapper<DnTableMeta>().orderByAsc("database_name").orderByAsc("table_name"));
+        Map<Long, Long> columnCountMap = getLocalColumnCountMap();
+
+        List<DnColumnMeta> columns = columnMetaMapper.selectList(
+                new QueryWrapper<DnColumnMeta>()
+                        .select("id", "table_meta_id", "column_name", "column_comment", "business_name", "business_desc")
+                        .orderByAsc("table_meta_id")
+                        .orderByAsc("ordinal_position")
+                        .orderByAsc("id"));
+
+        Map<Long, LinkedHashSet<String>> matchedColumns = new HashMap<Long, LinkedHashSet<String>>();
+        for (DnColumnMeta column : columns) {
+            if (containsKeyword(kw, column.getColumnName(), column.getColumnComment(), column.getBusinessName(), column.getBusinessDesc())) {
+                LinkedHashSet<String> names = matchedColumns.get(column.getTableMetaId());
+                if (names == null) {
+                    names = new LinkedHashSet<String>();
+                    matchedColumns.put(column.getTableMetaId(), names);
+                }
+                if (names.size() < 5) {
+                    names.add(column.getColumnName());
+                }
+            }
+        }
+
+        List<Map<String, Object>> matched = new ArrayList<Map<String, Object>>();
+        for (DnTableMeta meta : metas) {
+            boolean tableMatched = containsKeyword(kw, meta.getDatabaseName(), meta.getTableName(), meta.getTableComment(), meta.getTags());
+            LinkedHashSet<String> matchedFieldNames = matchedColumns.get(meta.getId());
+            if (!tableMatched && (matchedFieldNames == null || matchedFieldNames.isEmpty())) {
+                continue;
+            }
+
+            Map<String, Object> row = buildLocalTableSummaryRow(meta, columnCountMap.get(meta.getId()));
+            if (matchedFieldNames != null && !matchedFieldNames.isEmpty()) {
+                row.put("MATCH_HINT", "字段匹配：" + joinLimited(matchedFieldNames, 5));
+            }
+            matched.add(row);
+            if (matched.size() >= 50) {
+                break;
+            }
+        }
+        return matched;
+    }
+
+    private Map<Long, Long> getLocalColumnCountMap() {
+        QueryWrapper<DnColumnMeta> countQw = new QueryWrapper<DnColumnMeta>();
+        countQw.select("table_meta_id", "count(*) as cnt").groupBy("table_meta_id");
+        List<Map<String, Object>> countRows = columnMetaMapper.selectMaps(countQw);
+        Map<Long, Long> columnCountMap = new HashMap<Long, Long>();
+        for (Map<String, Object> row : countRows) {
+            Object key = row.get("table_meta_id");
+            Object cnt = row.get("cnt");
+            if (key != null && cnt != null) {
+                columnCountMap.put(Long.valueOf(String.valueOf(key)), Long.valueOf(String.valueOf(cnt)));
+            }
+        }
+        return columnCountMap;
+    }
+
+    private Map<String, Object> buildLocalTableSummaryRow(DnTableMeta meta, Long columnCount) {
+        Map<String, Object> row = new LinkedHashMap<String, Object>();
+        boolean supplemented = "snapshot_only_columns".equalsIgnoreCase(defaultIfBlank(meta.getTags(), ""));
+        row.put("TABLE_SCHEMA", meta.getDatabaseName());
+        row.put("TABLE_NAME", meta.getTableName());
+        row.put("TABLE_COMMENT", meta.getTableComment() != null ? meta.getTableComment() : "");
+        row.put("TABLE_ROWS", meta.getRowCount());
+        row.put("col_count", columnCount);
+        row.put("TAGS", meta.getTags());
+        row.put("IS_SUPPLEMENTED", supplemented);
+        row.put("SOURCE_BADGE", supplemented ? "自动补齐" : "正式快照");
+        return row;
+    }
+
+    private boolean containsKeyword(String keyword, String... values) {
+        for (String value : values) {
+            if (value != null && value.toLowerCase(Locale.ROOT).contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String joinLimited(Collection<String> values, int limit) {
+        StringBuilder sb = new StringBuilder();
+        int index = 0;
+        for (String value : values) {
+            if (value == null || value.trim().isEmpty()) {
+                continue;
+            }
+            if (index > 0) {
+                sb.append("，");
+            }
+            sb.append(value);
+            index++;
+            if (index >= limit) {
+                break;
+            }
+        }
+        return sb.toString();
+    }
+
+    private DnDatasource getLiveQueryDatasource() {
+        QueryWrapper<DnDatasource> qw = new QueryWrapper<DnDatasource>();
+        qw.eq("status", 1).orderByDesc("id");
+        List<DnDatasource> datasources = datasourceMapper.selectList(qw);
+        for (DnDatasource ds : datasources) {
+            if (ds == null || ds.getType() == null) {
+                continue;
+            }
+            String type = metadataService.normalizeDatasourceType(ds.getType());
+            if ("postgresql".equals(type) && ds.getHost() != null && !ds.getHost().trim().isEmpty()) {
+                return ds;
+            }
+        }
+        return null;
+    }
+
+    private int resolveDatasourcePort(DnDatasource datasource) {
+        if (datasource.getPort() != null && datasource.getPort() > 0) {
+            return datasource.getPort();
+        }
+        return "postgresql".equals(metadataService.normalizeDatasourceType(datasource.getType())) ? 5432 : 3306;
+    }
+
+    private String resolveDatasourcePassword(DnDatasource datasource) {
+        return CryptoUtil.decryptSafe(datasource.getPassword(), cryptoKey);
+    }
+
+    private Connection openDatasourceConnection(DnDatasource datasource) throws SQLException {
+        return metadataService.openConnectionByConnection(
+                datasource.getType(),
+                datasource.getHost(),
+                resolveDatasourcePort(datasource),
+                datasource.getDatabaseName(),
+                datasource.getUsername(),
+                resolveDatasourcePassword(datasource));
+    }
+
+    private Map<String, Object> previewByDatasource(DnDatasource datasource, String db, String table) throws SQLException {
+        String sql = "SELECT * FROM " + quoteQualified(db, table) + " LIMIT 20";
+        try (Connection conn = openDatasourceConnection(datasource);
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            ResultSetMetaData meta = rs.getMetaData();
+            int colCount = meta.getColumnCount();
+            List<String> headers = new ArrayList<String>();
+            for (int i = 1; i <= colCount; i++) {
+                headers.add(meta.getColumnName(i));
+            }
+            List<List<String>> rows = new ArrayList<List<String>>();
+            while (rs.next()) {
+                List<String> row = new ArrayList<String>();
+                for (int i = 1; i <= colCount; i++) {
+                    Object value = rs.getObject(i);
+                    row.add(value != null ? String.valueOf(value) : "NULL");
+                }
+                rows.add(row);
+            }
+            Map<String, Object> result = new LinkedHashMap<String, Object>();
+            result.put("headers", headers);
+            result.put("rows", rows);
+            result.put("rowCount", rows.size());
+            return result;
+        }
+    }
+
+    private Map<String, Object> profileByDatasource(DnDatasource datasource, String db, String table) throws SQLException {
+        List<ColumnInfo> columns = metadataService.getColumnsByConnection(
+                datasource.getType(),
+                datasource.getHost(),
+                resolveDatasourcePort(datasource),
+                datasource.getDatabaseName(),
+                datasource.getUsername(),
+                resolveDatasourcePassword(datasource),
+                db,
+                table);
+
+        long totalRows = 0L;
+        try (Connection conn = openDatasourceConnection(datasource);
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM " + quoteQualified(db, table))) {
+            if (rs.next()) {
+                totalRows = rs.getLong(1);
+            }
+        }
+
+        List<Map<String, Object>> fieldStats = new ArrayList<Map<String, Object>>();
+        int maxProfileFields = Math.min(columns.size(), 30);
+        try (Connection conn = openDatasourceConnection(datasource);
+             Statement stmt = conn.createStatement()) {
+            for (int i = 0; i < maxProfileFields; i++) {
+                ColumnInfo col = columns.get(i);
+                Map<String, Object> stat = new LinkedHashMap<String, Object>();
+                stat.put("name", col.getName());
+                stat.put("type", col.getType());
+                stat.put("comment", col.getComment());
+                stat.put("key", col.getKey());
+                stat.put("nullable", col.getNullable());
+                try {
+                    String colExpr = quoteIdent(col.getName());
+                    String sql = "SELECT "
+                            + "COUNT(*) FILTER (WHERE " + colExpr + " IS NULL) AS null_count, "
+                            + "COUNT(DISTINCT " + colExpr + ") AS distinct_count, "
+                            + "MIN(CAST(" + colExpr + " AS TEXT)) AS min_val, "
+                            + "MAX(CAST(" + colExpr + " AS TEXT)) AS max_val "
+                            + "FROM " + quoteQualified(db, table);
+                    try (ResultSet rs = stmt.executeQuery(sql)) {
+                        if (rs.next()) {
+                            long nullCount = rs.getLong("null_count");
+                            stat.put("nullCount", nullCount);
+                            stat.put("nullRate", totalRows > 0 ? String.format("%.1f%%", nullCount * 100.0 / totalRows) : "0%");
+                            stat.put("distinctCount", rs.getLong("distinct_count"));
+                            stat.put("minVal", rs.getString("min_val"));
+                            stat.put("maxVal", rs.getString("max_val"));
+                        }
+                    }
+                } catch (SQLException e) {
+                    stat.put("error", e.getMessage());
+                }
+                fieldStats.add(stat);
+            }
+        }
+
+        Map<String, Object> result = new LinkedHashMap<String, Object>();
+        result.put("totalRows", totalRows);
+        result.put("columnCount", columns.size());
+        result.put("fields", fieldStats);
+        return result;
+    }
+
+    private Map<String, String> generateDdlAndSelectByDatasource(DnDatasource datasource, String db, String table) throws SQLException {
+        List<ColumnInfo> columns = metadataService.getColumnsByConnection(
+                datasource.getType(),
+                datasource.getHost(),
+                resolveDatasourcePort(datasource),
+                datasource.getDatabaseName(),
+                datasource.getUsername(),
+                resolveDatasourcePassword(datasource),
+                db,
+                table);
+        Map<String, String> result = new LinkedHashMap<String, String>();
+
+        String tableComment = "";
+        DnTableMeta localMeta = findTableMeta(db, table);
+        if (localMeta != null && localMeta.getTableComment() != null) {
+            tableComment = localMeta.getTableComment();
+        }
+
+        StringBuilder ddl = new StringBuilder();
+        ddl.append("CREATE TABLE ").append(db).append(".").append(table).append(" (\n");
+        for (int i = 0; i < columns.size(); i++) {
+            ColumnInfo column = columns.get(i);
+            ddl.append("  ").append(column.getName()).append(" ").append(defaultIfBlank(column.getType(), "text"));
+            if ("NO".equalsIgnoreCase(column.getNullable())) {
+                ddl.append(" NOT NULL");
+            }
+            if (i < columns.size() - 1) {
+                ddl.append(",");
+            }
+            if (column.getComment() != null && !column.getComment().trim().isEmpty()) {
+                ddl.append(" -- ").append(column.getComment().replace("\n", " ").replace("\r", " "));
+            }
+            ddl.append("\n");
+        }
+        ddl.append(");");
+        if (!tableComment.trim().isEmpty()) {
+            ddl.append("\n\nCOMMENT ON TABLE ").append(db).append(".").append(table)
+                    .append(" IS '").append(escapeLiteral(tableComment)).append("';");
+        }
+        result.put("ddl", ddl.toString());
+
+        StringBuilder selectSql = new StringBuilder("SELECT\n");
+        for (int i = 0; i < columns.size(); i++) {
+            selectSql.append("  ").append(columns.get(i).getName());
+            if (i < columns.size() - 1) {
+                selectSql.append(",");
+            }
+            String comment = columns.get(i).getComment();
+            if (comment != null && !comment.isEmpty()) {
+                selectSql.append(" -- ").append(comment);
+            }
+            selectSql.append("\n");
+        }
+        selectSql.append("FROM ").append(db).append(".").append(table).append("\nLIMIT 100;");
+        result.put("selectSql", selectSql.toString());
+        return result;
+    }
+
+    private Map<String, Object> getTableDetailByDatasource(DnDatasource datasource, String db, String table) throws Exception {
+        Map<String, Object> result = new LinkedHashMap<String, Object>();
+        DnTableMeta localMeta = findTableMeta(db, table);
+        List<ColumnInfo> columns = metadataService.getColumnsByConnection(
+                datasource.getType(),
+                datasource.getHost(),
+                resolveDatasourcePort(datasource),
+                datasource.getDatabaseName(),
+                datasource.getUsername(),
+                resolveDatasourcePassword(datasource),
+                db,
+                table);
+
+        Map<String, Object> info = new LinkedHashMap<String, Object>();
+        info.put("db", db);
+        info.put("table", table);
+        info.put("comment", localMeta != null ? defaultIfBlank(localMeta.getTableComment(), "") : "");
+        info.put("engine", "Hologres");
+        info.put("columnCount", columns.size());
+        info.put("updateTime", localMeta != null ? formatDateTime(localMeta.getUpdatedAt()) : "");
+        info.put("createTime", localMeta != null ? formatDateTime(localMeta.getCreatedAt()) : "");
+        info.put("owner", localMeta != null ? defaultIfBlank(localMeta.getOwner(), "") : "");
+        info.put("importance", localMeta != null ? defaultIfBlank(localMeta.getImportance(), "normal") : "normal");
+        info.put("sourceBadge", localMeta != null && "snapshot_only_columns".equalsIgnoreCase(defaultIfBlank(localMeta.getTags(), ""))
+                ? "自动补齐对象" : "真实数据已接通");
+        info.put("isSupplemented", localMeta != null && "snapshot_only_columns".equalsIgnoreCase(defaultIfBlank(localMeta.getTags(), "")));
+        info.put("sourceMessage", "当前页面字段、样例数据与探查结果均来自 Hologres 实时只读查询。");
+
+        try (Connection conn = openDatasourceConnection(datasource);
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM " + quoteQualified(db, table))) {
+            if (rs.next()) {
+                info.put("rowCount", rs.getLong(1));
+            }
+        } catch (SQLException e) {
+            log.warn("查询 {}.{} 行数失败: {}", db, table, e.getMessage());
+        }
+
+        result.put("tableInfo", info);
+        result.put("columns", columns);
+        result.put("favorited", isFavorited(db, table));
+        Long tableMetaId = localMeta != null ? localMeta.getId() : null;
+        if (tableMetaId != null) {
+            QueryWrapper<DnTableComment> cmtQw = new QueryWrapper<DnTableComment>();
+            cmtQw.eq("table_meta_id", tableMetaId);
+            result.put("commentCount", tableCommentMapper.selectCount(cmtQw));
+        } else {
+            result.put("commentCount", 0);
+        }
+        return result;
+    }
+
+    private List<Map<String, Object>> getPartitionsByDatasource(DnDatasource datasource, String db, String table) {
+        return Collections.emptyList();
     }
 
     // ========== 搜索历史 ==========
@@ -303,6 +779,15 @@ public class DataMapService {
     // ========== 数据预览 ==========
 
     public Map<String, Object> preview(String db, String table) throws SQLException {
+        if (!hiveConfig.isHiveAvailable()) {
+            DnDatasource liveDatasource = getLiveQueryDatasource();
+            if (liveDatasource != null) {
+                return previewByDatasource(liveDatasource, db, table);
+            }
+        }
+        if (!hiveConfig.isHiveAvailable()) {
+            return previewLocalMetadata(db, table);
+        }
         try (Connection conn = hiveConfig.getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery("SELECT * FROM " + db + "." + table + " LIMIT 20")) {
@@ -334,9 +819,32 @@ public class DataMapService {
         }
     }
 
+    private Map<String, Object> previewLocalMetadata(String db, String table) throws SQLException {
+        List<ColumnInfo> columns = getLocalColumns(db, table);
+        List<String> headers = new ArrayList<String>();
+        for (ColumnInfo column : columns) {
+            headers.add(column.getName());
+        }
+        Map<String, Object> result = new LinkedHashMap<String, Object>();
+        result.put("headers", headers);
+        result.put("rows", Collections.emptyList());
+        result.put("rowCount", 0);
+        result.put("message", "当前为本地元数据浏览模式，暂未连接实时查询引擎，所以这里只展示字段结构，不展示样例数据。");
+        return result;
+    }
+
     // ========== 数据探查 ==========
 
     public Map<String, Object> profile(String db, String table) throws SQLException {
+        if (!hiveConfig.isHiveAvailable()) {
+            DnDatasource liveDatasource = getLiveQueryDatasource();
+            if (liveDatasource != null) {
+                return profileByDatasource(liveDatasource, db, table);
+            }
+        }
+        if (!hiveConfig.isHiveAvailable()) {
+            return profileLocalMetadata(db, table);
+        }
         List<ColumnInfo> columns = getHiveColumns(db, table);
         List<Map<String, Object>> fieldStats = new ArrayList<Map<String, Object>>();
 
@@ -388,9 +896,45 @@ public class DataMapService {
         return result;
     }
 
+    private Map<String, Object> profileLocalMetadata(String db, String table) throws SQLException {
+        DnTableMeta meta = findTableMeta(db, table);
+        List<ColumnInfo> columns = getLocalColumns(db, table);
+        List<Map<String, Object>> fieldStats = new ArrayList<Map<String, Object>>();
+        for (ColumnInfo column : columns) {
+            Map<String, Object> stat = new LinkedHashMap<String, Object>();
+            stat.put("name", column.getName());
+            stat.put("type", column.getType());
+            stat.put("comment", column.getComment());
+            stat.put("key", column.getKey());
+            stat.put("nullable", column.getNullable());
+            stat.put("nullCount", null);
+            stat.put("nullRate", "-");
+            stat.put("distinctCount", null);
+            stat.put("minVal", null);
+            stat.put("maxVal", null);
+            fieldStats.add(stat);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<String, Object>();
+        result.put("totalRows", meta != null && meta.getRowCount() != null ? meta.getRowCount() : 0L);
+        result.put("columnCount", columns.size());
+        result.put("fields", fieldStats);
+        result.put("message", "当前为本地元数据浏览模式，暂未连接实时查询引擎，因此只展示字段结构信息。");
+        return result;
+    }
+
     // ========== DDL / SQL 生成 ==========
 
     public Map<String, String> generateDdlAndSelect(String db, String table) throws SQLException {
+        if (!hiveConfig.isHiveAvailable()) {
+            DnDatasource liveDatasource = getLiveQueryDatasource();
+            if (liveDatasource != null) {
+                return generateDdlAndSelectByDatasource(liveDatasource, db, table);
+            }
+        }
+        if (!hiveConfig.isHiveAvailable()) {
+            return generateLocalDdlAndSelect(db, table);
+        }
         Map<String, String> result = new HashMap<String, String>();
         try (Connection conn = hiveConfig.getConnection();
              Statement stmt = conn.createStatement();
@@ -418,9 +962,61 @@ public class DataMapService {
         return result;
     }
 
+    private Map<String, String> generateLocalDdlAndSelect(String db, String table) throws SQLException {
+        List<ColumnInfo> columns = getLocalColumns(db, table);
+        Map<String, String> result = new LinkedHashMap<String, String>();
+
+        StringBuilder ddl = new StringBuilder();
+        ddl.append("-- 当前为本地元数据模式，根据已导入字段结构生成 DDL 草稿\n");
+        ddl.append("CREATE TABLE ").append(db).append(".").append(table).append(" (\n");
+        for (int i = 0; i < columns.size(); i++) {
+            ColumnInfo column = columns.get(i);
+            ddl.append("  ").append(column.getName()).append(" ").append(defaultIfBlank(column.getType(), "string"));
+            if ("NO".equalsIgnoreCase(column.getNullable())) {
+                ddl.append(" NOT NULL");
+            }
+            if (i < columns.size() - 1) {
+                ddl.append(",");
+            }
+            if (column.getComment() != null && !column.getComment().trim().isEmpty()) {
+                ddl.append(" -- ").append(column.getComment().replace("\n", " ").replace("\r", " "));
+            }
+            ddl.append("\n");
+        }
+        ddl.append(");");
+        result.put("ddl", ddl.toString());
+
+        StringBuilder selectSql = new StringBuilder();
+        selectSql.append("-- 当前为本地元数据模式，以下 SQL 为查询模板\n");
+        selectSql.append("SELECT\n");
+        for (int i = 0; i < columns.size(); i++) {
+            ColumnInfo column = columns.get(i);
+            selectSql.append("  ").append(column.getName());
+            if (i < columns.size() - 1) {
+                selectSql.append(",");
+            }
+            if (column.getComment() != null && !column.getComment().trim().isEmpty()) {
+                selectSql.append(" -- ").append(column.getComment().replace("\n", " ").replace("\r", " "));
+            }
+            selectSql.append("\n");
+        }
+        selectSql.append("FROM ").append(db).append(".").append(table).append("\nLIMIT 100;");
+        result.put("selectSql", selectSql.toString());
+        return result;
+    }
+
     // ========== 表详情 ==========
 
     public Map<String, Object> getTableDetail(String db, String table) throws Exception {
+        if (!hiveConfig.isHiveAvailable()) {
+            DnDatasource liveDatasource = getLiveQueryDatasource();
+            if (liveDatasource != null) {
+                return getTableDetailByDatasource(liveDatasource, db, table);
+            }
+        }
+        if (!hiveConfig.isHiveAvailable()) {
+            return getLocalTableDetail(db, table);
+        }
         Map<String, Object> result = new HashMap<String, Object>();
 
         // 用 DESCRIBE FORMATTED 获取表详情
@@ -480,12 +1076,55 @@ public class DataMapService {
         return result;
     }
 
+    private Map<String, Object> getLocalTableDetail(String db, String table) throws SQLException {
+        Map<String, Object> result = new LinkedHashMap<String, Object>();
+        DnTableMeta meta = findTableMeta(db, table);
+        List<ColumnInfo> columns = getLocalColumns(db, table);
+
+        Map<String, Object> info = new LinkedHashMap<String, Object>();
+        info.put("db", db);
+        info.put("table", table);
+        info.put("comment", meta != null ? defaultIfBlank(meta.getTableComment(), "") : "");
+        info.put("engine", "Hologres（本地元数据模式）");
+        info.put("rowCount", meta != null ? meta.getRowCount() : null);
+        info.put("columnCount", columns.size());
+        info.put("createTime", meta != null ? formatDateTime(meta.getCreatedAt()) : "");
+        info.put("updateTime", meta != null ? formatDateTime(meta.getUpdatedAt()) : "");
+        info.put("owner", meta != null ? defaultIfBlank(meta.getOwner(), "") : "");
+        info.put("importance", meta != null ? defaultIfBlank(meta.getImportance(), "normal") : "normal");
+        boolean supplemented = meta != null && "snapshot_only_columns".equalsIgnoreCase(defaultIfBlank(meta.getTags(), ""));
+        info.put("isSupplemented", supplemented);
+        info.put("sourceBadge", supplemented ? "自动补齐对象" : "正式快照对象");
+        info.put("sourceMessage", supplemented
+                ? "该对象未出现在原始表清单中，是根据字段快照自动补齐生成，用于保证字段浏览与搜索结果完整。"
+                : "该对象来自正式导出的 Hologres 表快照。");
+        result.put("tableInfo", info);
+        result.put("columns", columns);
+        result.put("favorited", isFavorited(db, table));
+
+        Long tableMetaId = meta != null ? meta.getId() : null;
+        if (tableMetaId != null) {
+            QueryWrapper<DnTableComment> cmtQw = new QueryWrapper<DnTableComment>();
+            cmtQw.eq("table_meta_id", tableMetaId);
+            result.put("commentCount", tableCommentMapper.selectCount(cmtQw));
+        } else {
+            result.put("commentCount", 0);
+        }
+        result.put("mode", "metadata");
+        result.put("message", "当前为本地元数据浏览模式。");
+        return result;
+    }
+
     // ========== 内部方法 ==========
 
-    private Long findTableMetaId(String db, String table) {
+    private DnTableMeta findTableMeta(String db, String table) {
         QueryWrapper<DnTableMeta> qw = new QueryWrapper<DnTableMeta>();
         qw.eq("database_name", db).eq("table_name", table).last("LIMIT 1");
-        DnTableMeta meta = tableMetaMapper.selectOne(qw);
+        return tableMetaMapper.selectOne(qw);
+    }
+
+    private Long findTableMetaId(String db, String table) {
+        DnTableMeta meta = findTableMeta(db, table);
         return meta != null ? meta.getId() : null;
     }
 
@@ -514,6 +1153,15 @@ public class DataMapService {
      * 获取 Hive 表的分区列表，包含分区值、数据量、创建时间、修改时间
      */
     public List<Map<String, Object>> getPartitions(String db, String table) throws SQLException {
+        if (!hiveConfig.isHiveAvailable()) {
+            DnDatasource liveDatasource = getLiveQueryDatasource();
+            if (liveDatasource != null) {
+                return getPartitionsByDatasource(liveDatasource, db, table);
+            }
+        }
+        if (!hiveConfig.isHiveAvailable()) {
+            return Collections.emptyList();
+        }
         List<Map<String, Object>> partitions = new ArrayList<Map<String, Object>>();
 
         // 1. 获取所有分区
@@ -694,6 +1342,32 @@ public class DataMapService {
             idx++;
         }
         return String.format("%.1f %s", size, units[idx]);
+    }
+
+    private String defaultIfBlank(String value, String defaultValue) {
+        if (value == null || value.trim().isEmpty()) {
+            return defaultValue;
+        }
+        return value;
+    }
+
+    private String formatDateTime(LocalDateTime value) {
+        if (value == null) {
+            return "";
+        }
+        return DATE_TIME_FORMATTER.format(value);
+    }
+
+    private String quoteQualified(String db, String table) {
+        return quoteIdent(db) + "." + quoteIdent(table);
+    }
+
+    private String quoteIdent(String name) {
+        return "\"" + name.replace("\"", "\"\"") + "\"";
+    }
+
+    private String escapeLiteral(String value) {
+        return value == null ? "" : value.replace("'", "''");
     }
 
     private String extractJsonArray(String text) {

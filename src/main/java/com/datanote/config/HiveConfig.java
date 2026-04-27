@@ -150,6 +150,11 @@ public class HiveConfig {
         String password = getDbConfigDecrypt("hive.password");
         if (username == null) username = envHiveUsername;
         if (password == null) password = envHivePassword;
+        try {
+            Class.forName("org.apache.hive.jdbc.HiveDriver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("Hive JDBC Driver 未加载，请先补齐 Hive 驱动依赖。", e);
+        }
         return java.sql.DriverManager.getConnection(currentUrl, username, password);
     }
 

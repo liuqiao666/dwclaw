@@ -1192,6 +1192,15 @@ html, body {
   overflow-y: auto;
 }
 .view-datamap.active { display: flex; }
+.view-ai-query {
+  display: none;
+  flex: 1;
+  background: var(--bg-card);
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+}
+.view-ai-query.active { display: flex; }
 /* 数据地图首页 */
 .datamap-home { flex:1; overflow-y:auto; padding:0; }
 .datamap-search-wrap {
@@ -1501,6 +1510,24 @@ html, body {
   content: '📍';
   font-size: 12px;
 }
+.dm-source-note {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(245,158,11,.28);
+  background: linear-gradient(135deg, rgba(245,158,11,.12), rgba(245,158,11,.05));
+  color: #9a6700;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.dm-source-note.active {
+  display: block;
+}
+.dm-source-note::before {
+  content: '⚠️';
+  margin-right: 6px;
+}
 .datamap-detail-actions {
   display: flex;
   gap: 10px;
@@ -1756,6 +1783,37 @@ html, body {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
+}
+.dm-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+.dm-source-badge.supplemented {
+  color: #9a6700;
+  background: rgba(245,158,11,.14);
+  border: 1px solid rgba(245,158,11,.22);
+}
+.dm-source-badge.formal {
+  color: #2563eb;
+  background: rgba(37,99,235,.08);
+  border: 1px solid rgba(37,99,235,.14);
+}
+.dm-source-inline-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  color: #9a6700;
+  font-size: 12px;
+  font-weight: 600;
 }
 /* 行淡入动画 */
 @keyframes fadeInRow {
@@ -2946,11 +3004,137 @@ html, body {
 .iw-empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; color: var(--divider); }
 .iw-empty-state p { font-size: 13px; }
 
+/* ===== AI问数 ===== */
+.aiq-shell {
+  display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 40px; width: 100%;
+  min-height: max-content; max-width: 1680px; margin: 0 auto;
+  background: linear-gradient(180deg, #f7fbff 0%, #ffffff 220px);
+}
+.aiq-hero {
+  background: linear-gradient(135deg, #1677ff 0%, #3aa0ff 100%); color: #fff;
+  border-radius: 18px; padding: 34px 36px; box-shadow: 0 14px 40px rgba(22,119,255,.18);
+}
+.aiq-hero-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.aiq-hero-sub { font-size: 14px; opacity: .92; line-height: 1.8; max-width: 840px; }
+.aiq-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; align-items: start; }
+.aiq-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(15,23,42,.04); overflow: hidden;
+}
+.aiq-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 18px; border-bottom: 1px solid var(--divider);
+}
+.aiq-card-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.aiq-card-sub { font-size: 12px; color: var(--text-muted); }
+.aiq-card-body { padding: 18px; }
+.aiq-side-stack { display:flex; flex-direction:column; gap:16px; }
+.aiq-block {
+  border: 1px solid var(--divider); border-radius: 14px; background: linear-gradient(180deg, #fff 0%, #fcfdff 100%);
+  padding: 14px; margin-bottom: 14px;
+}
+.aiq-block:last-child { margin-bottom: 0; }
+.aiq-block-head {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom: 10px;
+}
+.aiq-block-title {
+  display:flex; align-items:center; gap:8px; font-size: 13px; font-weight: 700; color: var(--text-primary);
+}
+.aiq-block-title::before {
+  content:''; width:8px; height:8px; border-radius:50%; background: linear-gradient(135deg,#1677ff,#69b1ff);
+  box-shadow: 0 0 0 4px rgba(22,119,255,.08);
+}
+.aiq-block-tag {
+  display:inline-flex; align-items:center; padding:4px 8px; border-radius:999px;
+  background: rgba(22,119,255,.08); color:#1677ff; font-size:11px; font-weight:600;
+}
+.aiq-block-sub { font-size:12px; color: var(--text-muted); line-height: 1.7; margin-bottom: 10px; }
+.aiq-question-box {
+  width: 100%; min-height: 108px; resize: vertical; border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; font-size: 14px; line-height: 1.8; color: var(--text-primary); background: #fff; outline: none;
+}
+.aiq-question-box:focus,
+.aiq-search-input:focus { border-color: #69b1ff; box-shadow: 0 0 0 3px rgba(22,119,255,.10); }
+.aiq-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+.aiq-toolbar .btn { border-radius: 10px; }
+.aiq-status {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px;
+  background: rgba(22,119,255,.08); color: #1677ff; font-size: 12px; font-weight: 600;
+}
+.aiq-status.offline { background: rgba(250,173,20,.12); color: #d48806; }
+.aiq-status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.aiq-search-box { display: flex; gap: 8px; margin-bottom: 12px; }
+.aiq-search-input {
+  flex: 1; height: 40px; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; font-size: 13px;
+  background: #fff; outline: none;
+}
+.aiq-result-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+.aiq-result-item {
+  border: 1px solid var(--divider); border-radius: 12px; padding: 12px; cursor: pointer; transition: all .2s ease;
+  background: #fff;
+}
+.aiq-result-item:hover { border-color: #91caff; box-shadow: 0 8px 20px rgba(22,119,255,.08); transform: translateY(-1px); }
+.aiq-result-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.aiq-result-meta { margin-top: 4px; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+.aiq-chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.aiq-chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 999px;
+  background: rgba(22,119,255,.06); color: #1677ff; border: 1px solid rgba(22,119,255,.14); font-size: 12px;
+}
+.aiq-chip.recommended {
+  padding: 10px 12px; background: linear-gradient(180deg, rgba(22,119,255,.08), rgba(22,119,255,.03));
+  border-color: rgba(22,119,255,.18);
+}
+.aiq-chip.recommended.primary {
+  background: linear-gradient(180deg, rgba(82,196,26,.12), rgba(82,196,26,.04));
+  border-color: rgba(82,196,26,.22); color: #389e0d;
+}
+.aiq-chip.recommended .chip-rank {
+  display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px;
+  border-radius:999px; background: rgba(255,255,255,.8); font-size: 11px; font-weight: 700;
+}
+.aiq-chip.selected {
+  background: rgba(9,109,217,.06); border-color: rgba(9,109,217,.14); color: #0958d9;
+}
+.aiq-chip button {
+  border: none; background: none; color: inherit; cursor: pointer; font-size: 14px; line-height: 1; padding: 0;
+}
+.aiq-empty { padding: 20px 0; text-align: center; color: var(--text-muted); font-size: 12px; }
+.aiq-tip-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.aiq-tip {
+  border: 1px solid var(--divider); border-radius: 14px; background: linear-gradient(180deg,#fff,#fcfdff); padding: 14px; cursor: pointer; transition: all .2s ease;
+}
+.aiq-tip:hover { border-color: #91caff; box-shadow: 0 8px 20px rgba(22,119,255,.08); transform: translateY(-1px); }
+.aiq-tip-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+.aiq-tip-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; min-height: 34px; }
+.aiq-tip-meta { margin-top: 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.aiq-tip-badge {
+  display:inline-flex; align-items:center; padding:4px 8px; border-radius:999px;
+  background: rgba(22,119,255,.08); color:#1677ff; font-size:11px; font-weight:600;
+}
+.aiq-tip-cta { font-size:11px; color: var(--text-muted); }
+.aiq-output {
+  border: 1px solid var(--divider); border-radius: 14px; overflow: hidden; background: #fff; margin-bottom: 14px;
+}
+.aiq-output-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #fafcff;
+  border-bottom: 1px solid var(--divider);
+}
+.aiq-output-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.aiq-output-body { padding: 14px; font-size: 13px; color: var(--text-regular); line-height: 1.8; }
+.aiq-sql-pre {
+  margin: 0; padding: 14px; background: #0f172a; color: #e2e8f0; font-size: 12px; line-height: 1.8;
+  white-space: pre-wrap; word-break: break-word; overflow: auto; max-height: 360px;
+}
+
 /* ===== Responsive for merged pages ===== */
 @media (max-width: 900px) {
   .stats-row, .quick-row { grid-template-columns: repeat(2, 1fr); }
   .module-grid { grid-template-columns: 1fr; }
   .setting-grid { grid-template-columns: 1fr; }
+  .aiq-grid, .aiq-tip-list { grid-template-columns: 1fr; }
+  .aiq-shell { padding: 16px 16px 28px; }
+  .aiq-hero { padding: 24px 20px; }
 }
 </style>
 <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://unpkg.com/monaco-editor@0.45.0/min/vs/editor/editor.main.css">
@@ -2979,6 +3163,10 @@ html, body {
     <a class="header-tab" href="#/catalog" data-route="catalog">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="2.5"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M7 7l-2 3M9 7l2 3"/></svg>
       数据地图
+    </a>
+    <a class="header-tab" href="#/ai-query" data-route="ai-query">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l1.2 2.8L12 6l-2.8 1.2L8 10 6.8 7.2 4 6l2.8-1.2L8 2z"/><path d="M3 11.5h4M9 11.5h4M5 14h6"/></svg>
+      AI问数
     </a>
     <a class="header-tab" href="#/governance" data-route="governance">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l7 4v5c0 3.5-3 6.5-7 7-4-.5-7-3.5-7-7V6l7-4z"/><path d="M6 8.5l1.5 1.5 3-3"/></svg>
@@ -3328,9 +3516,10 @@ html, body {
         </h3>
         <input type="hidden" id="dsId">
         <div class="ds-form-row"><label>名称</label><input id="dsName" placeholder="如：本地 MySQL"></div>
-        <div class="ds-form-row"><label>类型</label><input id="dsType" value="MySQL" readonly></div>
+        <div class="ds-form-row"><label>类型</label><select id="dsType" onchange="onDatasourceTypeChange()"><option value="MySQL">MySQL</option><option value="Hologres">Hologres</option></select></div>
         <div class="ds-form-row"><label>主机</label><input id="dsHost" placeholder="127.0.0.1"></div>
         <div class="ds-form-row"><label>端口</label><input id="dsPort" placeholder="3306" type="number"></div>
+        <div class="ds-form-row"><label>数据库</label><input id="dsDatabase" placeholder="如：业务库名；Hologres 必填"></div>
         <div class="ds-form-row"><label>用户名</label><input id="dsUser" placeholder="root"></div>
         <div class="ds-form-row"><label>密码</label><input id="dsPass" type="password" placeholder="密码"></div>
         <div class="ds-form-actions">
@@ -3563,6 +3752,7 @@ html, body {
             <div style="flex:1;min-width:0;">
               <div class="datamap-detail-title" id="dmDetailTitle">-</div>
               <div class="datamap-detail-sub" id="dmDetailSub">-</div>
+              <div class="dm-source-note" id="dmDetailSourceNote">-</div>
             </div>
             <div class="datamap-detail-actions">
               <button class="btn btn-sm" id="dmFavBtn" onclick="dmToggleFavorite()">收藏</button>
@@ -3580,6 +3770,203 @@ html, body {
           </div>
         </div>
         <div class="datamap-detail-body" id="dmDetailBody">
+        </div>
+      </div>
+    </div>
+
+    <!-- === AI Query View === -->
+    <div class="view-ai-query" id="viewAiQuery" style="display:none;flex-direction:column;">
+      <div class="aiq-shell">
+        <div class="aiq-hero">
+          <div class="aiq-hero-title">AI问数</div>
+          <div class="aiq-hero-sub">
+            用业务语言直接描述你的问题，系统会结合已选数据表生成 SQL，并给出解释与优化建议。适合做临时分析、指标口径核对和取数草稿。
+          </div>
+        </div>
+
+        <div class="aiq-grid">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="aiq-card">
+              <div class="aiq-card-head">
+                <div>
+                  <div class="aiq-card-title">问题输入</div>
+                  <div class="aiq-card-sub">建议写清时间范围、指标、维度和筛选条件</div>
+                </div>
+                <div id="aiqStatusBadge" class="aiq-status offline"><span class="aiq-status-dot"></span>AI 未就绪</div>
+              </div>
+              <div class="aiq-card-body">
+                <textarea id="aiqQuestionInput" class="aiq-question-box" placeholder="例如：请按 Hologres / PostgreSQL 兼容语法，统计 bi_dws.dws_iaa_middle_index_d 最近 7 天按 dt 的广告收入、展示数和点击数，并计算 CTR。" oninput="aiqHandleQuestionInput()"></textarea>
+                <div class="aiq-toolbar">
+                  <button class="btn btn-primary" onclick="aiqSubmitQuestion()">生成 SQL</button>
+                  <button class="btn" onclick="aiqExplainLatestSql()">解释 SQL</button>
+                  <button class="btn" onclick="aiqOptimizeLatestSql()">优化建议</button>
+                  <button class="btn" onclick="aiqClearAll()">清空</button>
+                  <span id="aiqConfigText" style="font-size:12px;color:var(--text-muted);"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="aiq-card">
+              <div class="aiq-card-head">
+                <div>
+                  <div class="aiq-card-title">AI 输出</div>
+                  <div class="aiq-card-sub">支持复制 SQL，或送到开发台继续调试</div>
+                </div>
+              </div>
+              <div class="aiq-card-body">
+                <div class="aiq-output">
+                  <div class="aiq-output-head">
+                    <div class="aiq-output-title">生成 SQL</div>
+                    <div style="display:flex;gap:8px;">
+                      <button class="btn btn-sm" onclick="aiqCopySql()">复制 SQL</button>
+                      <button class="btn btn-sm" onclick="aiqOpenInDevelop()">送到开发台</button>
+                    </div>
+                  </div>
+                  <pre class="aiq-sql-pre" id="aiqSqlOutput">-- 请输入问题并点击“生成 SQL”</pre>
+                </div>
+                <div class="aiq-output">
+                  <div class="aiq-output-head">
+                    <div class="aiq-output-title">SQL 结果置信提示</div>
+                  </div>
+                  <div class="aiq-output-body" id="aiqConfidenceOutput">
+                    <span style="color:var(--text-muted);">生成 SQL 后，这里会提示推荐表命中情况、字段口径风险和整体置信度。</span>
+                  </div>
+                </div>
+                <div class="aiq-output">
+                  <div class="aiq-output-head">
+                    <div class="aiq-output-title">AI 分析说明</div>
+                  </div>
+                  <div class="aiq-output-body" id="aiqReplyOutput">
+                    <span style="color:var(--text-muted);">这里会展示 AI 返回的完整说明、口径理解和补充建议。</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="aiq-side-stack">
+            <div class="aiq-card">
+              <div class="aiq-card-head">
+                <div>
+                  <div class="aiq-card-title">关联数据表</div>
+                  <div class="aiq-card-sub">像成熟 BI 一样先收敛上下文，再让 AI 生成更稳的 SQL</div>
+                </div>
+              </div>
+              <div class="aiq-card-body">
+                <div class="aiq-block">
+                  <div class="aiq-block-head">
+                    <div class="aiq-block-title">自动回填推荐表</div>
+                    <span class="aiq-block-tag">智能推荐</span>
+                  </div>
+                  <div class="aiq-block-sub">根据你当前问题自动匹配最相关的事实表、汇总表与收入主题表，优先推荐最可能直接出数的表。</div>
+                  <div id="aiqRecommendedTables" class="aiq-chip-wrap">
+                    <div class="aiq-empty" style="padding:4px 0 8px;text-align:left;">输入问题后，系统会自动推荐最合适的数据表</div>
+                  </div>
+                </div>
+
+                <div class="aiq-block">
+                  <div class="aiq-block-head">
+                    <div class="aiq-block-title">已选表</div>
+                    <span class="aiq-block-tag">上下文</span>
+                  </div>
+                  <div class="aiq-block-sub">这些表会直接带入 AI 提示词，帮助它优先围绕你的真实数仓结构写 SQL。</div>
+                  <div id="aiqSelectedTables" class="aiq-chip-wrap"></div>
+                </div>
+
+                <div class="aiq-block">
+                  <div class="aiq-block-head">
+                    <div class="aiq-block-title">手动补选数据表</div>
+                    <span class="aiq-block-tag">搜索添加</span>
+                  </div>
+                  <div class="aiq-block-sub">当推荐结果不够时，可按表名补充事实表、维表或明细表，进一步锁定生成范围。</div>
+                  <div class="aiq-search-box">
+                    <input id="aiqTableSearchInput" class="aiq-search-input" placeholder="搜索表名，例如 dws_iaa_middle_index_d" onkeydown="if(event.keyCode===13)aiqSearchTables()">
+                    <button class="btn btn-sm" onclick="aiqSearchTables()">搜索</button>
+                  </div>
+                  <div id="aiqTableSearchResult" class="aiq-result-list">
+                    <div class="aiq-empty">输入关键字后即可添加关联表</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="aiq-card">
+              <div class="aiq-card-head">
+                <div>
+                  <div class="aiq-card-title">常用问法模板</div>
+                  <div class="aiq-card-sub">点一下即可带入，再按你的业务改一改</div>
+                </div>
+              </div>
+              <div class="aiq-card-body">
+                <div class="aiq-tip-list">
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，统计最近7天按 dt 的广告收入、展示数、点击数，并计算 CTR = click_count / nullif(impressions, 0)。时间范围优先写成 current_date - interval。优先使用 bi_dws.dws_iaa_middle_index_d。')">
+                    <div class="aiq-tip-title">趋势分析</div>
+                    <div class="aiq-tip-desc">最近 7 天的收入、展示、点击与 CTR 趋势</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">趋势</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，统计昨日各 app_code 的广告收入 Top 10，并附带展示数和点击数，结果按 ad_revenue desc 排序并 limit 10。优先使用 bi_dws.dws_iaa_middle_index_d。')">
+                    <div class="aiq-tip-title">Top 排行</div>
+                    <div class="aiq-tip-desc">按应用、渠道或项目输出 Top N 结果</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">排行</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，统计最近30天各 network_name 的广告收入及收入占比，并按占比降序输出。占比请基于窗口函数或总收入子查询计算。优先使用 bi_dws.dws_iaa_middle_index_d。')">
+                    <div class="aiq-tip-title">结构占比</div>
+                    <div class="aiq-tip-desc">查看渠道、网络、国家等维度的占比结构</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">结构</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，分析最近14天 retained_users 与 ad_revenue 的关系，按 dt 输出 retained_users、ad_revenue 和人均广告收入 ad_revenue / nullif(retained_users, 0)。优先使用 bi_dws.dws_iaa_middle_index_d。')">
+                    <div class="aiq-tip-title">指标关联</div>
+                    <div class="aiq-tip-desc">用于观察留存、收入、消耗等核心指标联动</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">诊断</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，统计最近30天各 country_code 的广告收入、展示数、点击数和 CTR = click_count / nullif(impressions, 0)，并按广告收入降序输出。优先使用 bi_dws.dws_iaa_middle_index_d。')">
+                    <div class="aiq-tip-title">国家维度分析</div>
+                    <div class="aiq-tip-desc">看不同国家/地区的收入与流量表现</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">维度</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，统计昨日各 campaign_id 的广告收入、消耗和 ROI = ad_revenue / nullif(cost, 0)。若涉及双表，请先按 dt + app_code + campaign_id 聚合后再 join，并筛选广告收入前20的计划。收入优先用 bi_dws.dws_iaa_middle_index_d，消耗优先用 bi_dwd.dwd_adv_region_hour_cost_full_rt。')">
+                    <div class="aiq-tip-title">收入消耗ROI</div>
+                    <div class="aiq-tip-desc">联合收入与投放消耗看 ROI</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">ROI</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，统计最近14天按 dt 的 req_count、match_count、impressions、click_count，并计算匹配率 = match_count / nullif(req_count, 0) 和 CTR = click_count / nullif(impressions, 0)。优先使用 bi_dws.dws_iaa_middle_index_d。')">
+                    <div class="aiq-tip-title">漏斗转化</div>
+                    <div class="aiq-tip-desc">请求→匹配→展示→点击的漏斗分析</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">漏斗</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，统计最近30天各 installed_dt 的 D0、D1、D7、D30 广告收入趋势，结果按 installed_dt 升序输出。优先使用 bi_ads.ads_iaa_period_revenue_d。')">
+                    <div class="aiq-tip-title">安装周期收入</div>
+                    <div class="aiq-tip-desc">看安装后不同天龄的广告收入表现</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">留存</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，统计最近7天各 network_name 的 uninstall_users_d1、retained_users_d1、ad_revenue，并补充人均广告收入 ad_revenue / nullif(retained_users_d1, 0)，用于比较不同广告网络的留存与收入表现。优先使用 bi_dws.dws_iaa_middle_index_d。')">
+                    <div class="aiq-tip-title">网络质量对比</div>
+                    <div class="aiq-tip-desc">对比广告网络带来的用户质量与收入</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">诊断</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                  <div class="aiq-tip" onclick="aiqUseTemplate('请按 Hologres / PostgreSQL 兼容语法，统计昨天24小时各 dt_hour 的 cost、ad_revenue、impressions、click_count，并计算每小时 CTR = click_count / nullif(impressions, 0)。若涉及双表，请先按 dt_hour 聚合后再 join。收入优先用 bi_dws.dws_iaa_middle_index_d，消耗优先用 bi_dwd.dwd_adv_region_hour_cost_full_rt。')">
+                    <div class="aiq-tip-title">小时波动</div>
+                    <div class="aiq-tip-desc">看小时级收入、消耗和点击波动</div>
+                    <div class="aiq-tip-meta"><span class="aiq-tip-badge">波动</span><span class="aiq-tip-cta">点击带入</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="aiq-card">
+              <div class="aiq-card-head">
+                <div>
+                  <div class="aiq-card-title">已选表结构摘要</div>
+                  <div class="aiq-card-sub">AI 会按 Hologres 实时数据源执行口径自动带入这些字段结构</div>
+                </div>
+              </div>
+              <div class="aiq-card-body">
+                <div id="aiqSchemaPreview" class="aiq-output-body" style="padding:0;color:var(--text-muted);">
+                  暂未选择数据表
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3736,22 +4123,60 @@ html, body {
         </div>
         <div class="ops-main">
           <div class="ops-dashboard" id="projectSpacePanel">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
               <h2 style="font-size:16px;font-weight:600;margin:0;">项目空间</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input id="projectSearchInput" placeholder="搜索项目名称或说明" style="width:220px;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius);" oninput="renderProjectSpaces()">
+                <select id="projectAdminFilter" onchange="renderProjectSpaces()" style="height:32px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;min-width:120px;"></select>
+                <button class="btn btn-sm" onclick="loadProjectSpaces(true)">刷新</button>
+                <button class="btn btn-primary btn-sm" onclick="showProjectModal()">新建项目</button>
+              </div>
             </div>
-            <div style="padding:32px;text-align:center;color:var(--text-muted);">项目创建、成员管理、资源配额和环境隔离<br><span class="m-tag tag-plan" style="margin-top:8px;display:inline-block;">规划中</span></div>
+            <div id="projectSpaceSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px;"></div>
+            <div id="projectSpaceList"></div>
           </div>
           <div class="ops-dashboard" id="projectMemberPanel" style="display:none;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
               <h2 style="font-size:16px;font-weight:600;margin:0;">成员权限</h2>
+              <div style="font-size:12px;color:var(--text-muted);">V1 先支持项目管理员 / 开发成员 / 只读成员三档角色。</div>
             </div>
-            <div style="padding:32px;text-align:center;color:var(--text-muted);">团队成员管理、角色分配和数据权限控制<br><span class="m-tag tag-plan" style="margin-top:8px;display:inline-block;">规划中</span></div>
+            <div style="display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start;">
+              <div style="border:1px solid var(--border);border-radius:8px;background:#fff;overflow:hidden;">
+                <div style="padding:12px 14px;border-bottom:1px solid var(--divider);font-weight:600;">项目列表</div>
+                <div id="projectMemberProjectList"></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                  <div>
+                    <div id="projectMemberTitle" style="font-size:15px;font-weight:600;">请选择项目</div>
+                    <div id="projectMemberSubtitle" style="font-size:12px;color:var(--text-muted);margin-top:4px;">成员变更仅作用于当前项目空间。</div>
+                  </div>
+                  <button class="btn btn-primary btn-sm" onclick="showProjectMemberModal()">添加成员</button>
+                </div>
+                <div id="projectMemberContent"></div>
+              </div>
+            </div>
           </div>
           <div class="ops-dashboard" id="projectReleasePanel" style="display:none;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
               <h2 style="font-size:16px;font-weight:600;margin:0;">发布管理</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input id="releaseKeywordInput" placeholder="搜索脚本或同步任务" style="width:220px;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius);" oninput="loadReleaseList()">
+                <select id="releaseTypeFilter" onchange="loadReleaseList()" style="height:32px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;">
+                  <option value="">全部类型</option>
+                  <option value="script">脚本任务</option>
+                  <option value="syncTask">同步任务</option>
+                </select>
+                <select id="releaseStatusFilter" onchange="loadReleaseList()" style="height:32px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;">
+                  <option value="">全部状态</option>
+                  <option value="online">已上线</option>
+                  <option value="offline">未上线</option>
+                </select>
+                <button class="btn btn-sm" onclick="refreshReleaseManagement()">刷新</button>
+              </div>
             </div>
-            <div style="padding:32px;text-align:center;color:var(--text-muted);">版本发布流程、变更审批和上线记录<br><span class="m-tag tag-plan" style="margin-top:8px;display:inline-block;">规划中</span></div>
+            <div id="projectReleaseOverview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;"></div>
+            <div id="projectReleaseList"></div>
           </div>
         </div>
       </div>
@@ -3770,10 +4195,35 @@ html, body {
         </div>
         <div class="ops-main">
           <div class="ops-dashboard" id="settingsUserPanel">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
               <h2 style="font-size:16px;font-weight:600;margin:0;">用户管理</h2>
+              <button class="btn btn-sm" onclick="loadAdminProfile()">刷新</button>
             </div>
-            <div style="padding:24px;color:var(--text-muted);">管理平台用户、角色分配和操作权限</div>
+            <div id="settingsUserSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px;"></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;">
+              <div style="border:1px solid var(--border);border-radius:8px;background:#fff;padding:16px;">
+                <div style="font-size:14px;font-weight:600;margin-bottom:12px;">管理员资料</div>
+                <div class="ds-form-row"><label>管理员账号</label><input id="adminProfileUsername" placeholder="请输入管理员用户名"></div>
+                <div class="ds-form-row"><label>认证模式</label>
+                  <label style="display:flex;align-items:center;gap:8px;flex:1;color:var(--text-regular);">
+                    <input type="checkbox" id="adminProfileAuthEnabled">
+                    <span>启用登录认证</span>
+                  </label>
+                </div>
+                <div id="adminProfileHint" style="margin:8px 0 0;color:var(--text-muted);font-size:12px;"></div>
+                <div style="display:flex;gap:8px;margin-top:16px;">
+                  <button class="btn btn-primary btn-sm" onclick="saveAdminProfile()">保存管理员配置</button>
+                </div>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:8px;background:#fff;padding:16px;">
+                <div style="font-size:14px;font-weight:600;margin-bottom:12px;">重置管理员密码</div>
+                <div class="ds-form-row"><label>新密码</label><input id="adminProfilePassword" type="password" placeholder="请输入新密码"></div>
+                <div style="font-size:12px;color:var(--text-muted);line-height:1.7;">建议至少 8 位，包含字母与数字。V1 保持单管理员模式，不引入多用户体系。</div>
+                <div style="display:flex;gap:8px;margin-top:16px;">
+                  <button class="btn btn-primary btn-sm" onclick="saveAdminPassword()">更新密码</button>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="ops-dashboard" id="settingsDatasourcePanel" style="display:none;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
@@ -3821,10 +4271,27 @@ html, body {
             </div>
           </div>
           <div class="ops-dashboard" id="settingsSecurityPanel" style="display:none;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
               <h2 style="font-size:16px;font-weight:600;margin:0;">安全设置</h2>
+              <button class="btn btn-sm" onclick="loadSecuritySettings()">刷新</button>
             </div>
-            <div style="padding:24px;color:var(--text-muted);">登录策略、密码规则、操作日志和审计</div>
+            <div id="settingsSecuritySummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px;"></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;">
+              <div style="border:1px solid var(--border);border-radius:8px;background:#fff;padding:16px;">
+                <div style="font-size:14px;font-weight:600;margin-bottom:12px;">安全策略</div>
+                <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;color:var(--text-regular);"><input type="checkbox" id="securityHighRiskConfirm"><span>高风险操作前启用二次确认</span></label>
+                <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;color:var(--text-regular);"><input type="checkbox" id="securityShowAuditHint"><span>显示操作审计提示与安全说明</span></label>
+                <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;color:var(--text-regular);"><input type="checkbox" id="securityMaskSensitiveConfig"><span>敏感配置默认脱敏展示</span></label>
+                <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;color:var(--text-regular);"><input type="checkbox" id="securityWebsocketEnabled"><span>启用实时推送能力（WebSocket / AI 实时连接）</span></label>
+                <div style="display:flex;gap:8px;margin-top:16px;">
+                  <button class="btn btn-primary btn-sm" onclick="saveSecuritySettings()">保存安全设置</button>
+                </div>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:8px;background:#fff;padding:16px;">
+                <div style="font-size:14px;font-weight:600;margin-bottom:12px;">关键配置状态</div>
+                <div id="securityConfigStatus" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
           </div>
           <div class="ops-dashboard" id="settingsAiPanel" style="display:none;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
@@ -3833,10 +4300,25 @@ html, body {
             <div style="padding:24px;"><button class="btn btn-primary btn-sm" onclick="openAiConfig()">打开 AI 配置</button></div>
           </div>
           <div class="ops-dashboard" id="settingsMonitorPanel" style="display:none;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
               <h2 style="font-size:16px;font-weight:600;margin:0;">系统监控</h2>
+              <button class="btn btn-sm" onclick="refreshSystemMonitor()">刷新监控</button>
             </div>
-            <div style="padding:24px;color:var(--text-muted);">CPU、内存、磁盘使用率监控和服务健康检查</div>
+            <div id="systemMonitorSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px;"></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;">
+              <div style="border:1px solid var(--border);border-radius:8px;background:#fff;padding:16px;">
+                <div style="font-size:14px;font-weight:600;margin-bottom:12px;">服务健康</div>
+                <div id="systemMonitorServices"></div>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:8px;background:#fff;padding:16px;">
+                <div style="font-size:14px;font-weight:600;margin-bottom:12px;">最近异常</div>
+                <div id="systemMonitorFailures"></div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:8px;background:#fff;padding:16px;margin-top:16px;">
+              <div style="font-size:14px;font-weight:600;margin-bottom:12px;">最近活动</div>
+              <div id="systemMonitorActivities"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -4946,8 +5428,10 @@ function ctxNewDatasource() {
   document.getElementById('dsType').value = 'MySQL';
   document.getElementById('dsHost').value = '';
   document.getElementById('dsPort').value = '3306';
+  document.getElementById('dsDatabase').value = '';
   document.getElementById('dsUser').value = '';
   document.getElementById('dsPass').value = '';
+  onDatasourceTypeChange();
 }
 
 function ctxNewSyncTask() {
@@ -5463,11 +5947,21 @@ function _handleResponse(r) {
   }
   return r.json();
 }
+var API_BASE = location.protocol === 'file:' ? 'http://127.0.0.1:8101' : '';
+function resolveApiUrl(url) {
+  if (!url) return url;
+  if (/^https?:\/\//i.test(url)) return url;
+  if (url.indexOf('//') === 0) return location.protocol + url;
+  if (API_BASE) {
+    return url.charAt(0) === '/' ? (API_BASE + url) : (API_BASE + '/' + url);
+  }
+  return url;
+}
 function api(url, options) {
-  return fetch(url, options).then(_handleResponse);
+  return fetch(resolveApiUrl(url), options).then(_handleResponse);
 }
 function apiPost(url, body) {
-  return fetch(url, {
+  return fetch(resolveApiUrl(url), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
@@ -6264,6 +6758,64 @@ function getTMinus1Date() {
   return y + '-' + m + '-' + day;
 }
 
+function updateRunLogEntry(logId, status, detail) {
+  var entry = document.getElementById(logId);
+  if (!entry) return;
+  var statusEl = entry.querySelector('.run-log-status');
+  var detailEl = entry.querySelector('.run-log-detail');
+  if (statusEl) {
+    statusEl.className = 'run-log-status ' + (status || 'running');
+    statusEl.textContent = status === 'ok' ? 'SUCCESS' : status === 'fail' ? 'FAILED' : 'RUNNING';
+  }
+  if (detailEl && detail) detailEl.textContent = detail;
+}
+
+function showExecuteResult(d) {
+  if (!d) return;
+  if (d.type === 'query' && d.columns) {
+    _resultColumns = d.columns || [];
+    _resultRows = d.rows || [];
+    resultResetState();
+    resultRenderTable();
+    document.getElementById('logArea').style.display = 'none';
+    document.getElementById('resultArea').style.display = 'block';
+    var tabs = document.querySelectorAll('.result-panel .result-tab');
+    if (tabs.length >= 2) { tabs[0].classList.remove('active'); tabs[1].classList.add('active'); }
+  } else {
+    document.getElementById('logArea').style.display = 'block';
+    document.getElementById('resultArea').style.display = 'none';
+  }
+}
+
+function executeSqlDirect(sql, logId, actionLabel) {
+  var payload = { sql: sql };
+  if (currentScriptId) payload.scriptId = currentScriptId;
+  if (currentSyncTaskId) payload.syncTaskId = currentSyncTaskId;
+  return apiPost('/api/hive/execute', payload).then(function(res) {
+    if (!(res.code === 0 && res.data)) throw new Error(res.msg || '执行失败');
+    var d = res.data;
+    if (d.datasource) appendLog('<span class="log-info">INFO</span> 当前执行数据源：' + escapeHtml(d.datasource));
+    if (d.engine) appendLog('<span class="log-info">INFO</span> 当前执行引擎：' + escapeHtml(String(d.engine).toUpperCase()));
+    if (d.hiveLogs && d.hiveLogs.length > 0) {
+      d.hiveLogs.forEach(function(line) {
+        appendLog('<span style="color:var(--text-muted);">[执行引擎]</span> ' + String(line).replace(/</g, '&lt;'));
+      });
+    }
+    appendLog('<span class="log-ok">SUCCESS</span> ' + (actionLabel || '执行完成') + '，耗时 ' + (d.duration || 0) + ' ms');
+    updateRunLogEntry(logId, 'ok', d.type === 'query'
+      ? ('执行完成，返回 ' + (d.rowCount || 0) + ' 行')
+      : ('执行完成，影响 ' + (d.executedCount || 0) + ' 段 SQL'));
+    setTimeout(loadDsLogs, 800);
+    showExecuteResult(d);
+    return d;
+  }).catch(function(err) {
+    appendLog('<span class="log-err">ERROR</span> ' + escapeHtml(err && err.message ? err.message : '执行失败'));
+    updateRunLogEntry(logId, 'fail', '执行失败');
+    setTimeout(loadDsLogs, 800);
+    throw err;
+  });
+}
+
 function runTask() {
   var sql = getSelectedOrAllSQL();
   if (!sql) { msgBox('请输入 SQL 语句'); return; }
@@ -6285,11 +6837,9 @@ function runTask() {
   if (hasBizdate) {
     appendLog('<span class="log-info">INFO</span> 传参 bizdate=' + t1Date + '（T-1）');
   }
+  appendLog('<span class="log-info">INFO</span> 正在提交 Hologres 执行请求...');
 
-  // SSE 流式执行：实时接收 Hive 日志
   var logId = 'run_' + Date.now();
-
-  // 立刻在右侧运行日志插入一条"执行中"记录
   var dsLogList = document.getElementById('dsLogList');
   if (dsLogList) {
     var now = new Date().toLocaleString('zh-CN');
@@ -6297,91 +6847,13 @@ function runTask() {
       '<div class="run-log-entry" id="' + logId + '">'
       + '<div class="run-log-head"><span class="run-log-status running">RUNNING</span>'
       + '<span class="run-log-time">' + now + '</span></div>'
-      + '<div class="run-log-title">[manual] 手动执行</div>'
+      + '<div class="run-log-title">[manual] Hologres 手动执行</div>'
       + '<div class="run-log-detail">正在执行中...</div></div>');
   }
 
-  // 长 SQL 用 POST 提交拿 executionId，短 SQL 直接 GET 传参
-  function startSSE(sseUrl) {
-    var source = new EventSource(sseUrl);
-  var panel = document.querySelector('.result-body');
-  var sseCompleted = false; // 防止 onerror 重复触发
-
-  source.onmessage = function(e) {
-    var data = JSON.parse(e.data);
-    var cls = data.level === 'ERROR' ? 'log-err' : data.level === 'OK' ? 'log-ok' : data.level === 'HIVE' ? '' : 'log-info';
-    var prefix = data.level === 'HIVE'
-      ? '<span style="color:var(--text-muted);">[Hive]</span> '
-      : '<span class="' + cls + '">[' + (data.time || '') + '] ' + data.level + '</span> ';
-    appendLog(prefix + (data.message || '').replace(/</g, '&lt;'));
-    if (panel) panel.scrollTop = panel.scrollHeight;
-  };
-
-  source.addEventListener('result', function(e) {
-    sseCompleted = true;
-    var d = JSON.parse(e.data);
-    source.close();
-    var tmpEntry = document.getElementById(logId);
-    if (tmpEntry) { tmpEntry.querySelector('.run-log-status').className = 'run-log-status ok'; tmpEntry.querySelector('.run-log-status').textContent = 'SUCCESS'; tmpEntry.querySelector('.run-log-detail').textContent = '执行完成'; }
-    setTimeout(loadDsLogs, 800);
-    if (d.type === 'query' && d.columns) {
-      _resultColumns = d.columns;
-      _resultRows = d.rows;
-      resultResetState();
-      resultRenderTable();
-      document.getElementById('logArea').style.display = 'none';
-      document.getElementById('resultArea').style.display = 'block';
-      var tabs = document.querySelectorAll('.result-panel .result-tab');
-      if (tabs.length >= 2) { tabs[0].classList.remove('active'); tabs[1].classList.add('active'); }
-    }
-  });
-
-  source.addEventListener('error', function(e) {
-    if (sseCompleted) return;
-    sseCompleted = true;
-    if (e.data) {
-      var data = JSON.parse(e.data);
-      appendLog('<span class="log-err">ERROR</span> ' + (data.message || '执行失败'));
-    }
-    source.close();
-    var tmpEntry2 = document.getElementById(logId);
-    if (tmpEntry2) { tmpEntry2.querySelector('.run-log-status').className = 'run-log-status fail'; tmpEntry2.querySelector('.run-log-status').textContent = 'FAILED'; tmpEntry2.querySelector('.run-log-detail').textContent = '执行失败'; }
-    setTimeout(loadDsLogs, 800);
-  });
-
-  source.onerror = function() {
-    if (sseCompleted) return; // 正常关闭触发的 onerror，忽略
-    sseCompleted = true;
-    source.close();
-    var tmpEntry3 = document.getElementById(logId);
-    if (tmpEntry3) { tmpEntry3.querySelector('.run-log-status').className = 'run-log-status fail'; tmpEntry3.querySelector('.run-log-status').textContent = 'FAILED'; tmpEntry3.querySelector('.run-log-detail').textContent = '连接异常'; }
-    setTimeout(loadDsLogs, 800);
-  };
-  } // end startSSE
-
-  var encodedSql = encodeURIComponent(replaced);
-  if (encodedSql.length > 6000) {
-    // 长 SQL: POST 提交拿 executionId，再用 GET SSE 订阅
-    var submitBody = { sql: replaced };
-    if (currentScriptId) submitBody.scriptId = currentScriptId;
-    if (currentSyncTaskId) submitBody.syncTaskId = currentSyncTaskId;
-    apiPost('/api/hive/submit-execute', submitBody).then(function(res) {
-      if (res.code === 0 && res.data && res.data.executionId) {
-        startSSE('/api/hive/stream-execute?executionId=' + res.data.executionId);
-      } else {
-        var tmpE = document.getElementById(logId);
-        if (tmpE) { tmpE.querySelector('.run-log-status').className = 'run-log-status fail'; tmpE.querySelector('.run-log-status').textContent = 'FAILED'; }
-        appendLog('<span class="log-err">ERROR</span> 提交执行失败: ' + (res.msg || ''));
-      }
-    });
-  } else {
-    // 短 SQL: 直接 GET 传参（兼容旧逻辑）
-    var execParams = 'sql=' + encodedSql;
-    if (currentScriptId) execParams += '&scriptId=' + currentScriptId;
-    if (currentSyncTaskId) execParams += '&syncTaskId=' + currentSyncTaskId;
-    startSSE('/api/hive/stream-execute?' + execParams);
-  }
+  executeSqlDirect(replaced, logId, isPartial ? '选中 SQL 执行完成' : '执行完成');
 }
+
 
 function saveScript() {
   if (!currentScriptId) { msgBox('请先选择一个脚本'); return; }
@@ -7026,6 +7498,7 @@ function saveDatasource() {
     type: document.getElementById('dsType').value,
     host: document.getElementById('dsHost').value,
     port: parseInt(document.getElementById('dsPort').value) || 3306,
+    databaseName: document.getElementById('dsDatabase').value,
     username: document.getElementById('dsUser').value,
     password: document.getElementById('dsPass').value
   };
@@ -7033,6 +7506,7 @@ function saveDatasource() {
   if (id) ds.id = parseInt(id);
 
   if (!ds.name || !ds.host) { msgBox('请填写名称和主机'); return; }
+  if (ds.type === 'Hologres' && !ds.databaseName) { msgBox('Hologres 数据源请填写数据库名'); return; }
 
   apiPost('/api/datasource/save', ds).then(function(res) {
     if (res.code === 0) {
@@ -7047,8 +7521,10 @@ function saveDatasource() {
 
 function testDatasource() {
   var ds = {
+    type: document.getElementById('dsType').value,
     host: document.getElementById('dsHost').value,
     port: parseInt(document.getElementById('dsPort').value) || 3306,
+    databaseName: document.getElementById('dsDatabase').value,
     username: document.getElementById('dsUser').value,
     password: document.getElementById('dsPass').value
   };
@@ -7056,10 +7532,26 @@ function testDatasource() {
   if (id) ds.id = parseInt(id);
 
   if (!ds.host) { msgBox('请填写主机地址'); return; }
+  if (ds.type === 'Hologres' && !ds.databaseName) { msgBox('Hologres 数据源请填写数据库名'); return; }
 
   apiPost('/api/datasource/test', ds).then(function(res) {
     msgBox(res.code === 0 ? '连接成功！' : '连接失败: ' + res.msg);
   });
+}
+
+function onDatasourceTypeChange() {
+  var type = document.getElementById('dsType').value || 'MySQL';
+  var portEl = document.getElementById('dsPort');
+  var dbEl = document.getElementById('dsDatabase');
+  if (type === 'Hologres') {
+    portEl.placeholder = '80';
+    if (!portEl.value || portEl.value === '3306') portEl.value = '80';
+    dbEl.placeholder = '如：sinozo_bi（Hologres 必填）';
+  } else {
+    portEl.placeholder = '3306';
+    if (!portEl.value || portEl.value === '80') portEl.value = '3306';
+    dbEl.placeholder = '如：业务库名（可选）';
+  }
 }
 
 // ===== File tree loading =====
@@ -7214,8 +7706,10 @@ function openDatasource(el, dsId, dsName) {
       document.getElementById('dsType').value = d.type || 'MySQL';
       document.getElementById('dsHost').value = d.host || '';
       document.getElementById('dsPort').value = d.port || 3306;
+      document.getElementById('dsDatabase').value = d.databaseName || '';
       document.getElementById('dsUser').value = d.username || '';
       document.getElementById('dsPass').value = d.password || '';
+      onDatasourceTypeChange();
     }
   });
 }
@@ -8654,32 +9148,23 @@ function doParamRun() {
   appendLog('<span class="log-info">INFO</span> ' + (isPartial ? '传参运行（选中代码）' : '传参运行') + '：bizdate=' + dateStr + ' (格式: ' + fmt + ')');
   appendLog('<span class="log-info">原始SQL</span> <pre style="margin:4px 0;white-space:pre-wrap;color:var(--text-muted);">' + sql.replace(/</g,'&lt;') + '</pre>');
   appendLog('<span style="background:#e6a23c;color:#fff;padding:1px 6px;border-radius:3px;font-size:11px;">替换后SQL</span> <pre style="margin:4px 0;white-space:pre-wrap;color:var(--text-regular);border-left:3px solid #e6a23c;padding-left:8px;">' + replaced.replace(/</g,'&lt;') + '</pre>');
+  appendLog('<span class="log-info">INFO</span> 正在提交 Hologres 执行请求...');
 
-  fetch('/api/hive/execute', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sql: replaced }) })
-  .then(function(r) { return r.json(); })
-  .then(function(res) {
-    if (res.code === 0 && res.data) {
-      var d = res.data;
-      if (d.hiveLogs && d.hiveLogs.length > 0) {
-        d.hiveLogs.forEach(function(line) { appendLog('<span style="color:var(--text-muted);">[Hive]</span> ' + line.replace(/</g,'&lt;')); });
-      }
-      appendLog('<span class="log-ok">SUCCESS</span> 执行完成，耗时 ' + d.duration + ' ms');
-      if (d.type === 'query') {
-        _resultColumns = d.columns;
-        _resultRows = d.rows;
-        resultResetState();
-        resultRenderTable();
-        document.getElementById('logArea').style.display = 'none';
-        document.getElementById('resultArea').style.display = 'block';
-        var tabs = document.querySelectorAll('.result-panel .result-tab');
-        if (tabs.length >= 2) { tabs[0].classList.remove('active'); tabs[1].classList.add('active'); }
-      }
-    } else {
-      appendLog('<span class="log-err">ERROR</span> ' + (res.msg || '未知错误'));
-    }
-  })
-  .catch(function(err) { appendLog('<span class="log-err">ERROR</span> 请求失败: ' + err.message); });
+  var dsLogList = document.getElementById('dsLogList');
+  var logId = 'run_' + Date.now();
+  if (dsLogList) {
+    var now = new Date().toLocaleString('zh-CN');
+    dsLogList.insertAdjacentHTML('afterbegin',
+      '<div class="run-log-entry" id="' + logId + '">'
+      + '<div class="run-log-head"><span class="run-log-status running">RUNNING</span>'
+      + '<span class="run-log-time">' + now + '</span></div>'
+      + '<div class="run-log-title">[manual] Hologres 传参执行</div>'
+      + '<div class="run-log-detail">正在执行中...</div></div>');
+  }
+
+  executeSqlDirect(replaced, logId, '传参执行完成');
 }
+
 
 // ===== SQL 格式化 =====
 
@@ -8774,6 +9259,559 @@ function formatAiReply(text) {
     .replace(/```\n([\s\S]*?)```/g, '<pre style="background:var(--bg-body);border:1px solid var(--border);border-radius:4px;padding:8px;margin:4px 0;font-size:11px;overflow-x:auto;">$1</pre>')
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\n/g, '<br>');
+}
+
+/* ===== AI问数 ===== */
+var aiqSelectedTables = [];
+var aiqSchemaMap = {};
+var aiqLatestSql = '';
+var aiqLatestReply = '';
+var aiqMetadataIndex = null;
+var aiqMetadataLoaded = false;
+var aiqMetadataPromise = null;
+var aiqRecommendTimer = null;
+var aiqLatestRecommendations = [];
+
+function initAiQueryPage() {
+  loadAiQueryStatus();
+  loadAiQueryMetadata();
+  renderAiqSelectedTables();
+  renderAiqRecommendedTables([]);
+  renderAiqSchemaPreview();
+}
+
+function loadAiQueryMetadata() {
+  if (aiqMetadataLoaded) return Promise.resolve(aiqMetadataIndex);
+  if (aiqMetadataPromise) return aiqMetadataPromise;
+  aiqMetadataPromise = fetch('/ai_query_metadata.json?v=20260426')
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      aiqMetadataIndex = res || null;
+      aiqMetadataLoaded = true;
+      return aiqMetadataIndex;
+    }).catch(function() {
+      aiqMetadataIndex = null;
+      return null;
+    });
+  return aiqMetadataPromise;
+}
+
+function loadAiQueryStatus() {
+  Promise.all([
+    fetch('/api/ai/status').then(function(r) { return r.json(); }),
+    fetch('/api/ai/config').then(function(r) { return r.json(); })
+  ]).then(function(results) {
+    var statusRes = results[0] || {};
+    var configRes = results[1] || {};
+    var available = statusRes.code === 0 && statusRes.data && statusRes.data.available;
+    var statusEl = document.getElementById('aiqStatusBadge');
+    var configEl = document.getElementById('aiqConfigText');
+    if (statusEl) {
+      statusEl.className = available ? 'aiq-status' : 'aiq-status offline';
+      statusEl.innerHTML = '<span class="aiq-status-dot"></span>' + (available ? 'AI 已就绪' : 'AI 未配置');
+    }
+    if (configEl && configRes.code === 0 && configRes.data) {
+      var cfg = configRes.data;
+      if (available) {
+        configEl.textContent = '当前模型：' + (cfg.model || '-') + ' · 提供方：' + (cfg.provider || '-');
+      } else {
+        configEl.innerHTML = '请先到 <a href="#/settings" onclick="navigateTo(\'settings\')" style="color:var(--primary);">系统管理</a> 完成 AI 配置';
+      }
+    }
+  }).catch(function() {
+    var statusEl = document.getElementById('aiqStatusBadge');
+    if (statusEl) {
+      statusEl.className = 'aiq-status offline';
+      statusEl.innerHTML = '<span class="aiq-status-dot"></span>状态获取失败';
+    }
+  });
+}
+
+function aiqUseTemplate(text) {
+  var input = document.getElementById('aiqQuestionInput');
+  if (input) input.value = text;
+  aiqHandleQuestionInput();
+}
+
+function aiqHandleQuestionInput() {
+  if (aiqRecommendTimer) clearTimeout(aiqRecommendTimer);
+  aiqRecommendTimer = setTimeout(function() {
+    loadAiQueryMetadata().then(function() {
+      var question = (document.getElementById('aiqQuestionInput').value || '').trim();
+      var list = aiqRankTables(question, 4);
+      aiqLatestRecommendations = list;
+      renderAiqRecommendedTables(list);
+    });
+  }, 250);
+}
+
+function aiqSearchTables() {
+  var keyword = (document.getElementById('aiqTableSearchInput').value || '').trim();
+  var resultEl = document.getElementById('aiqTableSearchResult');
+  if (!keyword) {
+    resultEl.innerHTML = '<div class="aiq-empty">请输入表名关键字</div>';
+    return;
+  }
+  resultEl.innerHTML = '<div class="aiq-empty">正在搜索数据表...</div>';
+  loadAiQueryMetadata().then(function() {
+    var localList = aiqRankTables(keyword, 12);
+    if (localList.length) {
+      resultEl.innerHTML = localList.map(function(item) {
+        return aiqRenderSearchItem(item.schema, item.table, item.comment || '-', item.column_count || '-', '本地元数据');
+      }).join('');
+      return;
+    }
+    fetch('/api/metadata/search?keyword=' + encodeURIComponent(keyword))
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res.code !== 0) {
+          resultEl.innerHTML = '<div class="aiq-empty">搜索失败：' + escapeHtml(res.msg || '') + '</div>';
+          return;
+        }
+        var list = res.data || [];
+        if (!list.length) {
+          resultEl.innerHTML = '<div class="aiq-empty">没有找到匹配的数据表</div>';
+          return;
+        }
+        resultEl.innerHTML = list.slice(0, 12).map(function(item) {
+          var db = item.databaseName || item.db || item.TABLE_SCHEMA || '';
+          var table = item.tableName || item.table || item.TABLE_NAME || '';
+          var comment = item.comment || item.description || item.tableComment || item.TABLE_COMMENT || '-';
+          var cols = item.columnCount || item.columns || item.COLUMN_COUNT || '-';
+          return aiqRenderSearchItem(db, table, comment, cols, '在线元数据');
+        }).join('');
+      }).catch(function(err) {
+        resultEl.innerHTML = '<div class="aiq-empty">搜索异常：' + escapeHtml(err.message) + '</div>';
+      });
+  });
+}
+
+function aiqAddTable(db, table) {
+  var key = db + '.' + table;
+  var exists = aiqSelectedTables.some(function(item) { return item.key === key; });
+  if (exists) {
+    msgBox('该数据表已添加');
+    return;
+  }
+  var local = aiqFindLocalTable(db, table);
+  if (local) {
+    aiqSelectedTables.push({
+      key: key,
+      db: db,
+      table: table,
+      comment: local.comment || '',
+      columnCount: local.column_count || (local.columns || []).length || 0
+    });
+    aiqSchemaMap[key] = {
+      db: db,
+      table: table,
+      comment: local.comment || '',
+      columns: local.columns || []
+    };
+    renderAiqSelectedTables();
+    renderAiqSchemaPreview();
+    return;
+  }
+  fetch('/api/metadata/table-detail?db=' + encodeURIComponent(db) + '&table=' + encodeURIComponent(table))
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res.code !== 0) {
+        msgBox('获取表结构失败：' + (res.msg || ''));
+        return;
+      }
+      var tableInfo = (res.data && res.data.tableInfo) || {};
+      var columns = (res.data && res.data.columns) || [];
+      aiqSelectedTables.push({
+        key: key,
+        db: db,
+        table: table,
+        comment: tableInfo.comment || '',
+        columnCount: tableInfo.columnCount || columns.length || 0
+      });
+      aiqSchemaMap[key] = {
+        db: db,
+        table: table,
+        comment: tableInfo.comment || '',
+        columns: columns
+      };
+      renderAiqSelectedTables();
+      renderAiqSchemaPreview();
+    }).catch(function(err) {
+      msgBox('获取表结构失败：' + err.message);
+    });
+}
+
+function aiqRemoveTable(key) {
+  aiqSelectedTables = aiqSelectedTables.filter(function(item) { return item.key !== key; });
+  delete aiqSchemaMap[key];
+  renderAiqSelectedTables();
+  renderAiqSchemaPreview();
+}
+
+function renderAiqSelectedTables() {
+  var wrap = document.getElementById('aiqSelectedTables');
+  if (!wrap) return;
+  if (!aiqSelectedTables.length) {
+    wrap.innerHTML = '<div class="aiq-empty" style="padding:4px 0 8px;text-align:left;">暂未选择数据表</div>';
+    return;
+  }
+  wrap.innerHTML = aiqSelectedTables.map(function(item) {
+    return '<span class="aiq-chip selected">'
+      + '<span onclick="aiqOpenTableDetail(\'' + escapeJs(item.db) + '\',\'' + escapeJs(item.table) + '\')" style="cursor:pointer;">'
+      + escapeHtml(item.db + '.' + item.table) + '</span>'
+      + '<button onclick="aiqRemoveTable(\'' + escapeJs(item.key) + '\')" title="移除">×</button>'
+      + '</span>';
+  }).join('');
+}
+
+function renderAiqRecommendedTables(list) {
+  var wrap = document.getElementById('aiqRecommendedTables');
+  if (!wrap) return;
+  if (!list || !list.length) {
+    wrap.innerHTML = '<div class="aiq-empty" style="padding:4px 0 8px;text-align:left;">输入问题后，系统会自动推荐最合适的数据表</div>';
+    return;
+  }
+  wrap.innerHTML = list.map(function(item, idx) {
+    return '<span class="aiq-chip recommended ' + (idx === 0 ? 'primary' : '') + '">'
+      + '<span class="chip-rank">' + (idx + 1) + '</span>'
+      + '<span onclick="aiqAddTable(\'' + escapeJs(item.schema) + '\',\'' + escapeJs(item.table) + '\')" style="cursor:pointer;">'
+      + escapeHtml(item.full_name) + '</span>'
+      + '</span>';
+  }).join('');
+}
+
+function renderAiqSchemaPreview() {
+  var el = document.getElementById('aiqSchemaPreview');
+  if (!el) return;
+  var keys = Object.keys(aiqSchemaMap);
+  if (!keys.length) {
+    el.innerHTML = '暂未选择数据表';
+    return;
+  }
+  var html = keys.map(function(key) {
+    var item = aiqSchemaMap[key];
+    var cols = (item.columns || []).slice(0, 12).map(function(col) {
+      return '<span style="display:inline-block;margin:0 6px 6px 0;padding:4px 8px;border-radius:999px;background:var(--bg-hover);font-size:12px;">'
+        + escapeHtml(col.name + ' · ' + col.type)
+        + '</span>';
+    }).join('');
+    return '<div style="padding:0 0 14px;">'
+      + '<div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:6px;">' + escapeHtml(item.db + '.' + item.table) + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">' + escapeHtml(item.comment || '暂无描述') + '</div>'
+      + '<div>' + cols + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:6px;">已带入 ' + escapeHtml(String((item.columns || []).length)) + ' 个字段结构</div>'
+      + '</div>';
+  }).join('<div style="border-top:1px dashed var(--divider);margin:10px 0;"></div>');
+  el.innerHTML = html;
+}
+
+function aiqBuildSchemaContext() {
+  var blocks = [];
+  var schemaMapToUse = aiqSchemaMap;
+  if (!Object.keys(schemaMapToUse).length) {
+    var question = (document.getElementById('aiqQuestionInput').value || '').trim();
+    var autoMatches = aiqRankTables(question, 4);
+    autoMatches.forEach(function(item) {
+      schemaMapToUse[item.full_name] = {
+        db: item.schema,
+        table: item.table,
+        comment: item.comment || '',
+        columns: item.columns || []
+      };
+    });
+  }
+  Object.keys(schemaMapToUse).forEach(function(key) {
+    var item = schemaMapToUse[key];
+    var lines = (item.columns || []).map(function(col) {
+      return '- ' + col.name + ' ' + col.type + (col.comment ? ' // ' + col.comment : '');
+    });
+    blocks.push('表：' + item.db + '.' + item.table + (item.comment ? '（' + item.comment + '）' : '') + '\n' + lines.join('\n'));
+  });
+  var businessRules = [
+    '你现在是“星创广告变现数仓 SQL 专家”，目标是为 AI 问数生成可以直接执行、字段正确、口径稳定的 SQL。',
+    '只允许使用下面提供的真实库表和真实字段名；若用户问题里提到的字段不存在，必须改用最接近的真实字段，不要编造。',
+    '当前默认执行环境是 Hologres 实时数据源，生成 SQL 时必须优先满足 Hologres / PostgreSQL 方言兼容性，避免使用 Hive 专属语法。',
+    '字段与表名尽量显式写全，必要时使用 schema.table 全名；输出结果要能直接在 DataNote 数据开发页点击“运行”后由 Hologres 数据源执行。',
+    '禁止使用 lateral view、distribute by、sort by、cluster by、insert overwrite local directory、mapjoin hint、regexp_extract 后接 Hive 风格数组下标等 Hive 专属语法。',
+    '时间函数优先使用 PostgreSQL / Hologres 写法，例如 current_date、date_trunc、interval、cast、coalesce、nullif；不要使用 date_add(current_date,-7) 这类 MySQL/Hive 混合写法。',
+    '做除法时注意避免整数截断，必要时显式 cast 为 numeric / decimal；计算 CTR、ROI、匹配率时优先使用 nullif(分母,0) 防止除零。',
+    '如果用户没有明确指定表，请根据问题自动选择最合适的 1~3 张表；除非业务上确实需要，不要无意义跨层 join。',
+    '优先选择汇总层表，避免为了简单分析回退到 ODS：IAA 收入/留存/展示/点击优先 bi_dws.dws_iaa_middle_index_d，其次 bi_ads.ads_iaa_period_revenue_d。',
+    '投放消耗、广告账户、campaign、地区、小时级消耗优先 bi_dwd.dwd_adv_region_hour_cost_full_rt；原始投放小时口径可补充 bi_ods.ods_adv_marketing_report_hour_rt。',
+    '广告收入源明细、ad_unit、placement、ad_network、国家维度广告收入优先 bi_dwd.dwd_iaa_revenue_multiagg_hi；AdMob 原始口径验证可用 bi_ods.ods_adjust_admob_revenue_rt。',
+    '日期默认使用 dt；若明确按小时分析优先使用 dt_hour；安装后生命周期分析优先使用 installed_dt / installed_hour_*；最近 N 天分析优先写成 dt >= current_date - interval \\'6 day\\' 这类 Hologres 可执行表达。',
+    'CTR 默认使用 click_count / nullif(impressions, 0)；若所选表无 click_count，则使用 clicks / nullif(impressions, 0)。',
+    '匹配率默认使用 match_count / nullif(req_count, 0)；若所选表无这两个字段，则使用 matched_requests / nullif(ad_requests, 0)。',
+    'ROI 计算默认使用 收入 / 消耗；若涉及双表，请明确说明 join 粒度和关联键，不确定时优先按 dt + app_code + campaign_id 同粒度聚合后再关联。',
+    '涉及留存优先使用 retained_users、retained_users_d1、retained_users_d7、retained_users_d30 等真实字段；涉及卸载优先使用 uninstall_users、uninstall_users_d1 等真实字段。',
+    '涉及 RPI 请直接使用 rpi0、rpi1、rpi7、rpi14、rpi30、rpi45、rpi60 等真实字段，不要自行重算成不存在的字段名。',
+    '若用户要 Top N、占比、趋势、环比、漏斗，请直接输出最终 SQL，不要只解释思路。',
+    '若用户需求仍有歧义，优先做“保守且可执行”的 SQL：字段正确、时间范围合理、排序与 limit 清晰。',
+    '输出规则：优先只给 SQL 代码块；如需补充说明，放在 SQL 之后，用 1~3 行中文说明表选择、Hologres 执行口径和关键指标算法。'
+  ].join('\n');
+  return businessRules + '\n\n' + blocks.join('\n\n');
+}
+
+function aiqSubmitQuestion() {
+  loadAiQueryMetadata().then(function() { aiqSubmitQuestionInner(); });
+}
+
+function aiqSubmitQuestionInner() {
+  var question = (document.getElementById('aiqQuestionInput').value || '').trim();
+  if (!question) {
+    msgBox('请先输入业务问题');
+    return;
+  }
+  var replyEl = document.getElementById('aiqReplyOutput');
+  var sqlEl = document.getElementById('aiqSqlOutput');
+  replyEl.innerHTML = '<span style="color:var(--primary);">AI 正在理解你的问题并生成 SQL...</span>';
+  sqlEl.textContent = '-- 正在生成 SQL...';
+  fetch('/api/ai/nl2sql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      question: question,
+      tableSchema: aiqBuildSchemaContext()
+    })
+  }).then(function(r) { return r.json(); }).then(function(res) {
+    if (res.code !== 0) {
+      replyEl.innerHTML = '<span style="color:#ef4444;">' + escapeHtml(res.msg || '生成失败') + '</span>';
+      sqlEl.textContent = '-- 生成失败';
+      return;
+    }
+    aiqLatestReply = (res.data && res.data.reply) || '';
+    aiqLatestSql = (res.data && res.data.sql) || '';
+    replyEl.innerHTML = formatAiReply(aiqLatestReply || 'AI 已返回，但没有补充说明');
+    sqlEl.textContent = aiqLatestSql || '-- AI 本次没有提取出标准 SQL 代码块，请查看右侧分析说明';
+    aiqRenderConfidence(question, aiqLatestSql);
+  }).catch(function(err) {
+    replyEl.innerHTML = '<span style="color:#ef4444;">请求异常：' + escapeHtml(err.message) + '</span>';
+    sqlEl.textContent = '-- 请求异常';
+    var confidenceEl = document.getElementById('aiqConfidenceOutput');
+    if (confidenceEl) confidenceEl.innerHTML = '<span style="color:#ef4444;">本次未生成有效 SQL，无法评估置信度。</span>';
+  });
+}
+
+function aiqExplainLatestSql() {
+  if (!aiqLatestSql) {
+    msgBox('请先生成 SQL');
+    return;
+  }
+  var replyEl = document.getElementById('aiqReplyOutput');
+  replyEl.innerHTML = '<span style="color:var(--primary);">AI 正在解释 SQL...</span>';
+  fetch('/api/ai/explain', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql: aiqLatestSql })
+  }).then(function(r) { return r.json(); }).then(function(res) {
+    if (res.code !== 0) {
+      replyEl.innerHTML = '<span style="color:#ef4444;">' + escapeHtml(res.msg || '解释失败') + '</span>';
+      return;
+    }
+    replyEl.innerHTML = formatAiReply((res.data && res.data.reply) || '');
+  }).catch(function(err) {
+    replyEl.innerHTML = '<span style="color:#ef4444;">请求异常：' + escapeHtml(err.message) + '</span>';
+  });
+}
+
+function aiqOptimizeLatestSql() {
+  if (!aiqLatestSql) {
+    msgBox('请先生成 SQL');
+    return;
+  }
+  var replyEl = document.getElementById('aiqReplyOutput');
+  replyEl.innerHTML = '<span style="color:var(--primary);">AI 正在分析优化建议...</span>';
+  fetch('/api/ai/optimize', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql: aiqLatestSql })
+  }).then(function(r) { return r.json(); }).then(function(res) {
+    if (res.code !== 0) {
+      replyEl.innerHTML = '<span style="color:#ef4444;">' + escapeHtml(res.msg || '分析失败') + '</span>';
+      return;
+    }
+    replyEl.innerHTML = formatAiReply((res.data && res.data.reply) || '');
+  }).catch(function(err) {
+    replyEl.innerHTML = '<span style="color:#ef4444;">请求异常：' + escapeHtml(err.message) + '</span>';
+  });
+}
+
+function aiqCopySql() {
+  if (!aiqLatestSql) {
+    msgBox('暂无可复制的 SQL');
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(aiqLatestSql).then(function() {
+      msgBox('SQL 已复制');
+    }).catch(function() {
+      msgBox('复制失败，请手动复制');
+    });
+  } else {
+    msgBox('当前浏览器不支持自动复制，请手动复制');
+  }
+}
+
+function aiqOpenInDevelop() {
+  if (!aiqLatestSql) {
+    msgBox('请先生成 SQL');
+    return;
+  }
+  navigateTo('develop');
+  var tabId = 'aiq_' + Date.now();
+  addOrActivateTab(tabId, 'AI问数结果.sql', 'sql');
+  currentScriptId = null;
+  currentScriptName = 'AI问数结果.sql';
+  codeArea.value = aiqLatestSql;
+  if (!tabContentCache[tabId]) tabContentCache[tabId] = {};
+  tabContentCache[tabId].editorContent = aiqLatestSql;
+  tabContentCache[tabId].scriptId = null;
+  tabContentCache[tabId].scriptName = 'AI问数结果.sql';
+}
+
+function aiqOpenTableDetail(db, table) {
+  navigateTo('catalog');
+  setTimeout(function() { dmOpenTable(db, table); }, 120);
+}
+
+function aiqClearAll() {
+  var q = document.getElementById('aiqQuestionInput');
+  var s = document.getElementById('aiqTableSearchInput');
+  var replyEl = document.getElementById('aiqReplyOutput');
+  var sqlEl = document.getElementById('aiqSqlOutput');
+  var confidenceEl = document.getElementById('aiqConfidenceOutput');
+  if (q) q.value = '';
+  if (s) s.value = '';
+  aiqSelectedTables = [];
+  aiqSchemaMap = {};
+  aiqLatestSql = '';
+  aiqLatestReply = '';
+  aiqLatestRecommendations = [];
+  renderAiqSelectedTables();
+  renderAiqRecommendedTables([]);
+  renderAiqSchemaPreview();
+  document.getElementById('aiqTableSearchResult').innerHTML = '<div class="aiq-empty">输入关键字后即可添加关联表</div>';
+  replyEl.innerHTML = '<span style="color:var(--text-muted);">这里会展示 AI 返回的完整说明、口径理解和补充建议。</span>';
+  sqlEl.textContent = '-- 请输入问题并点击“生成 SQL”';
+  if (confidenceEl) confidenceEl.innerHTML = '<span style="color:var(--text-muted);">生成 SQL 后，这里会提示推荐表命中情况、字段口径风险和整体置信度。</span>';
+}
+
+function escapeJs(text) {
+  return String(text || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+}
+
+function aiqRenderSearchItem(db, table, comment, cols, sourceLabel) {
+  return '<div class="aiq-result-item" onclick="aiqAddTable(\'' + escapeJs(db) + '\',\'' + escapeJs(table) + '\')">'
+    + '<div class="aiq-result-name">' + escapeHtml(db + '.' + table) + '</div>'
+    + '<div class="aiq-result-meta">' + escapeHtml(comment || '-') + '<br>字段数：' + escapeHtml(String(cols))
+    + ' · 来源：' + escapeHtml(sourceLabel || '-') + '</div>'
+    + '</div>';
+}
+
+function aiqFindLocalTable(db, table) {
+  if (!aiqMetadataIndex || !aiqMetadataIndex.tables) return null;
+  for (var i = 0; i < aiqMetadataIndex.tables.length; i++) {
+    var item = aiqMetadataIndex.tables[i];
+    if (item.schema === db && item.table === table) return item;
+  }
+  return null;
+}
+
+function aiqRankTables(keyword, limit) {
+  if (!aiqMetadataIndex || !aiqMetadataIndex.tables || !keyword) return [];
+  var q = String(keyword).toLowerCase();
+  var tokens = q.split(/[\s,，、;；:：()（）]+/).filter(Boolean);
+  return aiqMetadataIndex.tables.map(function(item) {
+    var hay = [
+      item.full_name || '',
+      item.comment || '',
+      (item.columns || []).map(function(col) { return [col.name, col.comment, col.type].join(' '); }).join(' ')
+    ].join(' ').toLowerCase();
+    var score = 0;
+    if ((item.full_name || '').toLowerCase().indexOf(q) >= 0) score += 50;
+    if ((item.table || '').toLowerCase().indexOf(q) >= 0) score += 30;
+    if ((item.comment || '').toLowerCase().indexOf(q) >= 0) score += 20;
+    tokens.forEach(function(token) {
+      if (hay.indexOf(token) >= 0) score += 5;
+      if ((item.table || '').toLowerCase().indexOf(token) >= 0) score += 8;
+    });
+    item._score = score;
+    return item;
+  }).filter(function(item) { return item._score > 0; })
+    .sort(function(a, b) { return b._score - a._score; })
+    .slice(0, limit || 10);
+}
+
+function aiqRenderConfidence(question, sql) {
+  var el = document.getElementById('aiqConfidenceOutput');
+  if (!el) return;
+  if (!sql) {
+    el.innerHTML = '<span style="color:#ef4444;">AI 没有产出标准 SQL 代码块，本次置信度偏低。</span>';
+    return;
+  }
+  var refs = aiqExtractTableRefs(sql);
+  var selectedKeys = aiqSelectedTables.map(function(item) { return item.key; });
+  var recommendedKeys = (aiqLatestRecommendations || []).map(function(item) { return item.full_name; });
+  var matchedSelected = refs.filter(function(name) { return selectedKeys.indexOf(name) >= 0; });
+  var matchedRecommended = refs.filter(function(name) { return recommendedKeys.indexOf(name) >= 0; });
+  var unknownRefs = refs.filter(function(name) { return !aiqFindLocalTableByFullName(name); });
+  var score = 0;
+  var reasons = [];
+  if (matchedSelected.length) {
+    score += 45;
+    reasons.push('命中已选表：' + matchedSelected.join('，'));
+  }
+  if (matchedRecommended.length) {
+    score += 30;
+    reasons.push('命中系统推荐表：' + matchedRecommended.join('，'));
+  }
+  if (!unknownRefs.length) {
+    score += 15;
+    reasons.push('SQL 中识别到的表均来自星创元数据');
+  } else {
+    reasons.push('存在未识别表：' + unknownRefs.join('，'));
+  }
+  if (/dt_hour|installed_dt|installed_hour|click_count|impressions|req_count|match_count|ad_revenue|cost/i.test(sql)) {
+    score += 10;
+    reasons.push('命中了常用指标/时间字段口径');
+  }
+  var level = '低';
+  var color = '#cf1322';
+  if (score >= 70) { level = '高'; color = '#389e0d'; }
+  else if (score >= 40) { level = '中'; color = '#d48806'; }
+  var tips = [];
+  if (!matchedSelected.length && selectedKeys.length) tips.push('建议优先检查是否真的使用了你已选的数据表');
+  if (!matchedRecommended.length && recommendedKeys.length) tips.push('建议优先核对系统推荐表是否更贴近问题');
+  if (unknownRefs.length) tips.push('建议检查 AI 是否引用了不存在或未建模的表');
+  if (!tips.length) tips.push('当前 SQL 与推荐表、口径字段基本一致，可优先试跑');
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">'
+    + '<span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:' + color + '12;color:' + color + ';font-size:12px;font-weight:700;">置信度：' + level + '</span>'
+    + '<span style="font-size:12px;color:var(--text-muted);">问题：' + escapeHtml(question.slice(0, 60)) + (question.length > 60 ? '...' : '') + '</span>'
+    + '</div>'
+    + '<div style="font-size:12px;line-height:1.9;color:var(--text-regular);">'
+    + reasons.map(function(x) { return '• ' + escapeHtml(x); }).join('<br>')
+    + '<br><span style="color:var(--text-muted);">建议：</span>' + escapeHtml(tips.join('；'))
+    + '</div>';
+}
+
+function aiqExtractTableRefs(sql) {
+  var refs = [];
+  if (!sql) return refs;
+  var re = /(?:from|join)\s+([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)/ig;
+  var m;
+  while ((m = re.exec(sql)) !== null) {
+    var full = m[1] + '.' + m[2];
+    if (refs.indexOf(full) < 0) refs.push(full);
+  }
+  return refs;
+}
+
+function aiqFindLocalTableByFullName(fullName) {
+  if (!aiqMetadataIndex || !aiqMetadataIndex.tables) return null;
+  for (var i = 0; i < aiqMetadataIndex.tables.length; i++) {
+    if (aiqMetadataIndex.tables[i].full_name === fullName) return aiqMetadataIndex.tables[i];
+  }
+  return null;
 }
 
 function formatSQL() {
@@ -8904,11 +9942,12 @@ var ROUTES = {
     }
   },
   'catalog':     { view: 'viewDatamap',             layout: 'editor', init: function() { loadDatamapData(); } },
+  'ai-query':    { view: 'viewAiQuery',             layout: 'editor', init: function() { initAiQueryPage(); } },
   'governance':  { view: 'viewQuality',             layout: 'editor', init: function() { loadQualityOverview(); } },
   'quality':     { view: 'viewQuality',             layout: 'editor', init: function() { loadQualityOverview(); } },
   'metrics':     { view: 'viewMetrics',             layout: 'editor', init: function() { loadMetricList(); loadMetricCategories(); } },
-  'project':     { view: 'viewProject',             layout: 'editor', init: null },
-  'settings':    { view: 'viewSettings',            layout: 'editor', init: null }
+  'project':     { view: 'viewProject',             layout: 'editor', init: function() { initProjectManagement(); } },
+  'settings':    { view: 'viewSettings',            layout: 'editor', init: function() { initSettingsManagement(); } }
 };
 
 var currentRoute = null;
@@ -8941,7 +9980,7 @@ function navigateTo(route) {
 
   // Hide all editor-internal views
   ['viewSql', 'viewIntegration', 'viewDatasource', 'viewWelcome',
-   'viewScheduler', 'viewDatamap', 'viewQuality', 'viewMetrics', 'viewProject', 'viewSettings'].forEach(function(id) {
+   'viewScheduler', 'viewDatamap', 'viewAiQuery', 'viewQuality', 'viewMetrics', 'viewProject', 'viewSettings'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) { el.style.display = 'none'; el.classList.remove('active'); }
   });
@@ -8976,7 +10015,7 @@ function navigateTo(route) {
         showView('welcome');
       }
     } else {
-      // Non-develop editor views (catalog, operations, quality, metrics)
+      // Non-develop editor views (catalog, ai-query, operations, quality, metrics)
       // Hide left panel and editor tabs, show specific view
       if (leftPanel) leftPanel.style.display = 'none';
       if (leftHandle) leftHandle.style.display = 'none';
@@ -9076,17 +10115,25 @@ function renderDmTable(containerId, tables) {
   tables.forEach(function(t, index) {
     var db = t.TABLE_SCHEMA || '';
     var tbl = t.TABLE_NAME || '';
-    var comment = t.TABLE_COMMENT || '';
+    var comment = t.MATCH_HINT || t.TABLE_COMMENT || '';
     var rows = t.TABLE_ROWS;
     var cols = t.col_count;
+    var isSupplemented = !!t.IS_SUPPLEMENTED;
+    var badgeText = t.SOURCE_BADGE || (isSupplemented ? '自动补齐' : '');
+    var badgeHtml = badgeText
+      ? '<span class="dm-source-badge ' + (isSupplemented ? 'supplemented' : 'formal') + '">' + escapeHtml(badgeText) + '</span>'
+      : '';
+    var commentPrefix = isSupplemented
+      ? '<span class="dm-source-inline-note">补齐对象</span>'
+      : '';
     var rowsStr = rows != null ? formatNumber(rows) : '-';
     var colsStr = cols != null ? cols : '-';
     // 添加延迟动画效果
     var delay = Math.min(index * 30, 300);
     html += '<tr onclick="dmOpenTable(\'' + escapeHtml(db) + '\',\'' + escapeHtml(tbl) + '\')" style="animation: fadeInRow .3s ease ' + delay + 'ms both;">'
       + '<td class="dm-db"><span class="dm-db-badge">' + escapeHtml(db) + '</span></td>'
-      + '<td class="dm-tname">' + escapeHtml(tbl) + '</td>'
-      + '<td class="dm-comment">' + escapeHtml(comment || '-') + '</td>'
+      + '<td class="dm-tname">' + escapeHtml(tbl) + badgeHtml + '</td>'
+      + '<td class="dm-comment">' + commentPrefix + escapeHtml(comment || '-') + '</td>'
       + '<td class="dm-num"><span class="dm-num-badge">' + colsStr + '</span></td>'
       + '<td class="dm-num">' + rowsStr + '</td>'
       + '</tr>';
@@ -9226,13 +10273,24 @@ function dmOpenTable(db, table) {
       if (res.code !== 0) { msgBox('加载失败: ' + res.msg); return; }
       var d = res.data;
       var info = d.tableInfo || {};
-      document.getElementById('dmDetailTitle').textContent = info.table || table;
+      var badgeHtml = info.sourceBadge
+        ? '<span class="dm-source-badge ' + (info.isSupplemented ? 'supplemented' : 'formal') + '">' + escapeHtml(info.sourceBadge) + '</span>'
+        : '';
+      document.getElementById('dmDetailTitle').innerHTML = escapeHtml(info.table || table) + badgeHtml;
       var sub = db;
       if (info.comment) sub += ' - ' + info.comment;
       if (info.rowCount != null) sub += ' | 约 ' + formatNumber(info.rowCount) + ' 行';
       if (info.engine) sub += ' | ' + info.engine;
       if (info.updateTime) sub += ' | 更新 ' + info.updateTime;
       document.getElementById('dmDetailSub').textContent = sub;
+      var sourceNote = document.getElementById('dmDetailSourceNote');
+      if (info.sourceMessage) {
+        sourceNote.textContent = info.sourceMessage;
+        sourceNote.classList.add('active');
+      } else {
+        sourceNote.textContent = '';
+        sourceNote.classList.remove('active');
+      }
       // 收藏按钮
       var favBtn = document.getElementById('dmFavBtn');
       favBtn.textContent = d.favorited ? '取消收藏' : '收藏';
@@ -9252,6 +10310,11 @@ function dmOpenTable(db, table) {
 function dmBackToHome() {
   document.getElementById('datamapDetail').classList.remove('active');
   document.getElementById('datamapHome').style.display = '';
+  var sourceNote = document.getElementById('dmDetailSourceNote');
+  if (sourceNote) {
+    sourceNote.textContent = '';
+    sourceNote.classList.remove('active');
+  }
   // 恢复首页
   document.getElementById('datamapSections').innerHTML =
     '<div class="datamap-section"><div class="datamap-section-header"><div class="datamap-section-title">'
@@ -9490,7 +10553,10 @@ function dmLoadPreview() {
       var d = res.data;
       var headers = d.headers || [];
       var rows = d.rows || [];
-      if (rows.length === 0) { body.innerHTML = '<div class="datamap-empty">表中暂无数据</div>'; return; }
+      if (rows.length === 0) {
+        body.innerHTML = '<div class="datamap-empty">' + escapeHtml(d.message || '表中暂无数据') + '</div>';
+        return;
+      }
       var html = '<div style="overflow-x:auto;"><table class="dm-preview-table"><thead><tr>';
       headers.forEach(function(h) { html += '<th>' + escapeHtml(h) + '</th>'; });
       html += '</tr></thead><tbody>';
@@ -9521,6 +10587,10 @@ function dmLoadProfile() {
         + '<div style="padding:12px 16px;background:var(--bg-body);border-radius:6px;border:1px solid var(--border);"><div style="font-size:11px;color:var(--text-muted);">总行数</div><div style="font-size:18px;font-weight:600;">' + formatNumber(d.totalRows) + '</div></div>'
         + '<div style="padding:12px 16px;background:var(--bg-body);border-radius:6px;border:1px solid var(--border);"><div style="font-size:11px;color:var(--text-muted);">字段数</div><div style="font-size:18px;font-weight:600;">' + d.columnCount + '</div></div>'
         + '</div>';
+      if (d.message) {
+        html += '<div style="margin:-4px 0 12px 0;padding:10px 12px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.18);border-radius:8px;font-size:12px;color:var(--text-secondary);">'
+          + escapeHtml(d.message) + '</div>';
+      }
       var fields = d.fields || [];
       html += '<table class="datamap-table"><thead><tr>'
         + '<th>字段名</th><th>类型</th><th>空值数</th><th>空值率</th><th>唯一值数</th><th>最小值</th><th>最大值</th>'
@@ -11561,6 +12631,874 @@ function switchMetricsTab(el, tab) {
   else if (tab === 'category') { document.getElementById('metricsListPanel').style.display = ''; loadMetricCategories(); }
 }
 
+// ===== 项目管理与系统管理：V1 补齐 =====
+var projectMgmtState = {
+  loaded: false,
+  groups: [],
+  selectedProjectId: null,
+  memberCache: {},
+  releaseOverview: null,
+  releaseList: []
+};
+var settingsMgmtState = {
+  loaded: false,
+  adminProfile: null,
+  security: null,
+  monitorSummary: null,
+  recentFailures: [],
+  recentActivities: []
+};
+
+function fmtDateTime(v) {
+  if (!v) return '-';
+  var s = String(v).replace('T', ' ');
+  return s.length > 19 ? s.slice(0, 19) : s;
+}
+
+function getRoleLabel(role) {
+  var map = {
+    'owner': '项目管理员',
+    'admin': '项目管理员',
+    'manager': '项目管理员',
+    'developer': '开发成员',
+    'dev': '开发成员',
+    'member': '开发成员',
+    'viewer': '只读成员',
+    'readOnly': '只读成员',
+    'readonly': '只读成员',
+    'read_only': '只读成员'
+  };
+  return map[role] || role || '开发成员';
+}
+
+function normalizeRole(role) {
+  if (!role) return 'developer';
+  var r = String(role).toLowerCase();
+  if (r === 'owner' || r === 'admin' || r === 'manager') return 'owner';
+  if (r === 'viewer' || r === 'readonly' || r === 'read_only' || r === 'read-only') return 'viewer';
+  return 'developer';
+}
+
+function statusChip(text, tone) {
+  var bg = tone === 'success' ? 'rgba(82,196,26,.12)' : tone === 'error' ? 'rgba(255,77,79,.12)' : tone === 'warning' ? 'rgba(250,173,20,.12)' : 'rgba(24,144,255,.12)';
+  var color = tone === 'success' ? '#389e0d' : tone === 'error' ? '#cf1322' : tone === 'warning' ? '#d48806' : '#1677ff';
+  return '<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:' + bg + ';color:' + color + ';font-size:12px;font-weight:500;">' + escapeHtml(text || '-') + '</span>';
+}
+
+function renderStatCard(label, value, hint) {
+  return '<div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px 16px;box-shadow:var(--shadow);">'
+    + '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">' + escapeHtml(label) + '</div>'
+    + '<div style="font-size:24px;font-weight:600;color:var(--text-primary);line-height:1.2;">' + escapeHtml(String(value == null ? '-' : value)) + '</div>'
+    + '<div style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.6;">' + escapeHtml(hint || '') + '</div>'
+    + '</div>';
+}
+
+function renderEmptyState(title, desc, actionHtml) {
+  return '<div style="padding:36px 24px;text-align:center;border:1px dashed var(--border);border-radius:10px;background:#fff;color:var(--text-muted);">'
+    + '<div style="font-size:14px;color:var(--text-regular);font-weight:600;">' + escapeHtml(title) + '</div>'
+    + '<div style="font-size:12px;line-height:1.8;margin-top:8px;">' + escapeHtml(desc || '') + '</div>'
+    + (actionHtml ? '<div style="margin-top:16px;">' + actionHtml + '</div>' : '')
+    + '</div>';
+}
+
+function initProjectManagement() {
+  if (!projectMgmtState.loaded) {
+    projectMgmtState.loaded = true;
+  }
+  loadProjectSpaces();
+  refreshReleaseManagement();
+}
+
+function loadProjectSpaces(keepSelection) {
+  var listEl = document.getElementById('projectSpaceList');
+  if (listEl) listEl.innerHTML = '<div style="padding:24px;color:var(--text-muted);">正在加载项目空间...</div>';
+  api('/api/group/list').then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '项目列表加载失败');
+    var groups = (res.data || []).slice().sort(function(a, b) {
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+    return Promise.all(groups.map(function(group) {
+      return api('/api/group/' + group.id + '/members').then(function(memberRes) {
+        var members = memberRes.code === 0 && Array.isArray(memberRes.data) ? memberRes.data : [];
+        projectMgmtState.memberCache[group.id] = members;
+        group.memberCount = members.length;
+        return group;
+      }).catch(function() {
+        group.memberCount = 0;
+        return group;
+      });
+    }));
+  }).then(function(groups) {
+    projectMgmtState.groups = groups;
+    populateProjectAdminFilter(groups);
+    if (!keepSelection || !projectMgmtState.selectedProjectId || !groups.some(function(g) { return g.id === projectMgmtState.selectedProjectId; })) {
+      projectMgmtState.selectedProjectId = groups.length ? groups[0].id : null;
+    }
+    renderProjectSpaces();
+    renderProjectMemberProjectList();
+    if (projectMgmtState.selectedProjectId) {
+      loadProjectMembers(projectMgmtState.selectedProjectId, true);
+    } else {
+      renderProjectMembers();
+    }
+  }).catch(function(err) {
+    if (listEl) listEl.innerHTML = renderEmptyState('项目空间加载失败', err.message || '请稍后重试。', '<button class="btn btn-primary btn-sm" onclick="loadProjectSpaces()">重新加载</button>');
+    showToast('项目空间加载失败：' + (err.message || '未知错误'), 'error');
+  });
+}
+
+function populateProjectAdminFilter(groups) {
+  var sel = document.getElementById('projectAdminFilter');
+  if (!sel) return;
+  var current = sel.value || '';
+  var admins = [];
+  groups.forEach(function(group) {
+    if (group.adminUser && admins.indexOf(group.adminUser) < 0) admins.push(group.adminUser);
+  });
+  admins.sort();
+  sel.innerHTML = '<option value="">全部管理员</option>' + admins.map(function(admin) {
+    return '<option value="' + escapeHtml(admin) + '">' + escapeHtml(admin) + '</option>';
+  }).join('');
+  sel.value = admins.indexOf(current) >= 0 ? current : '';
+}
+
+function renderProjectSpaces() {
+  var summaryEl = document.getElementById('projectSpaceSummary');
+  var listEl = document.getElementById('projectSpaceList');
+  if (!summaryEl || !listEl) return;
+  var groups = projectMgmtState.groups || [];
+  summaryEl.innerHTML = [
+    renderStatCard('项目总数', groups.length, '当前按分组即项目空间管理'),
+    renderStatCard('管理员人数', Array.from(new Set(groups.map(function(g) { return g.adminUser || '未设置'; }))).length, '用于快速筛选负责人'),
+    renderStatCard('累计成员数', groups.reduce(function(sum, g) { return sum + (g.memberCount || 0); }, 0), '成员数据来自项目空间成员表'),
+    renderStatCard('规划字段', groups.length, '资源配额 / 环境隔离先以说明字段展示')
+  ].join('');
+  var keyword = (document.getElementById('projectSearchInput') || {}).value || '';
+  var admin = (document.getElementById('projectAdminFilter') || {}).value || '';
+  var filtered = groups.filter(function(group) {
+    var text = ((group.groupName || '') + ' ' + (group.description || '')).toLowerCase();
+    if (keyword && text.indexOf(keyword.trim().toLowerCase()) < 0) return false;
+    if (admin && (group.adminUser || '') !== admin) return false;
+    return true;
+  });
+  if (!filtered.length) {
+    listEl.innerHTML = renderEmptyState('暂无匹配项目', '可新建项目空间，或调整搜索词与管理员筛选条件。', '<button class="btn btn-primary btn-sm" onclick="showProjectModal()">新建项目</button>');
+    return;
+  }
+  listEl.innerHTML = filtered.map(function(group) {
+    return '<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:12px;">'
+      + '<div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;">'
+      + '<div style="flex:1;min-width:260px;">'
+      + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+      + '<div style="font-size:15px;font-weight:600;color:var(--text-primary);">' + escapeHtml(group.groupName || ('项目 #' + group.id)) + '</div>'
+      + statusChip((group.memberCount || 0) + ' 名成员', 'primary')
+      + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.7;">' + escapeHtml(group.description || '暂无说明，建议补充项目目标、数据范围与负责人。') + '</div>'
+      + '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--text-muted);">'
+      + '<span>管理员：' + escapeHtml(group.adminUser || '未设置') + '</span>'
+      + '<span>创建时间：' + escapeHtml(fmtDateTime(group.createdAt)) + '</span>'
+      + '<span>资源配额：规划中</span>'
+      + '<span>环境隔离：规划中</span>'
+      + '</div>'
+      + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+      + '<button class="btn btn-sm" onclick="viewProjectDetail(' + group.id + ')">查看详情</button>'
+      + '<button class="btn btn-sm" onclick="focusProjectMembers(' + group.id + ')">查看成员</button>'
+      + '<button class="btn btn-sm" onclick="showProjectModal(' + group.id + ')">编辑</button>'
+      + '<button class="btn btn-sm" style="color:var(--error);border-color:rgba(255,77,79,.25);" onclick="deleteProject(' + group.id + ')">删除</button>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function showProjectModal(projectId) {
+  var group = null;
+  if (projectId) {
+    group = (projectMgmtState.groups || []).find(function(item) { return item.id === projectId; }) || null;
+  }
+  var body = ''
+    + '<div class="ds-form-row"><label>项目名称</label><input id="pmProjectName" value="' + escapeHtml(group ? (group.groupName || '') : '') + '" placeholder="如：数仓治理专项"></div>'
+    + '<div class="ds-form-row"><label>项目说明</label><textarea id="pmProjectDesc" rows="4" placeholder="补充项目目标、业务范围、排期说明">' + escapeHtml(group ? (group.description || '') : '') + '</textarea></div>'
+    + '<div class="ds-form-row"><label>项目管理员</label><input id="pmProjectAdmin" value="' + escapeHtml(group ? (group.adminUser || '') : '') + '" placeholder="如：data.owner"></div>'
+    + '<div style="font-size:12px;color:var(--text-muted);line-height:1.7;">V1 先复用分组模型承接项目空间，资源配额与环境隔离以规划说明展示。</div>';
+  showModal(projectId ? '编辑项目空间' : '新建项目空间', body,
+    '<button class="btn" onclick="closeModal()">取消</button>'
+    + '<button class="btn btn-primary" onclick="saveProject(' + (projectId || '') + ')">' + (projectId ? '保存修改' : '创建项目') + '</button>',
+    { width: 640 });
+}
+
+function saveProject(projectId) {
+  var name = (document.getElementById('pmProjectName').value || '').trim();
+  var description = (document.getElementById('pmProjectDesc').value || '').trim();
+  var adminUser = (document.getElementById('pmProjectAdmin').value || '').trim();
+  if (!name) { showToast('请输入项目名称', 'error'); return; }
+  var existing = projectId ? (projectMgmtState.groups || []).find(function(item) { return item.id === Number(projectId); }) : null;
+  var body = {
+    groupName: name,
+    description: description,
+    adminUser: adminUser,
+    createdAt: existing ? existing.createdAt : null
+  };
+  var url = projectId ? '/api/group/' + projectId : '/api/group';
+  var method = projectId ? 'PUT' : 'POST';
+  fetch(url, {
+    method: method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  }).then(_handleResponse).then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '保存失败');
+    closeModal();
+    showToast(projectId ? '项目空间已更新' : '项目空间已创建', 'success');
+    loadProjectSpaces(true);
+  }).catch(function(err) {
+    showToast((projectId ? '更新' : '创建') + '失败：' + (err.message || '未知错误'), 'error');
+  });
+}
+
+function deleteProject(projectId) {
+  var group = (projectMgmtState.groups || []).find(function(item) { return item.id === projectId; });
+  msgConfirm('删除项目空间', '确认删除“' + escapeHtml(group ? (group.groupName || ('项目 #' + projectId)) : ('项目 #' + projectId)) + '”？该项目下的成员也会一起移除。').then(function(ok) {
+    if (!ok) return;
+    fetch('/api/group/' + projectId, { method: 'DELETE' }).then(_handleResponse).then(function(res) {
+      if (res.code !== 0) throw new Error(res.msg || '删除失败');
+      showToast('项目空间已删除', 'success');
+      if (projectMgmtState.selectedProjectId === projectId) projectMgmtState.selectedProjectId = null;
+      loadProjectSpaces(false);
+    }).catch(function(err) {
+      showToast('删除失败：' + (err.message || '未知错误'), 'error');
+    });
+  });
+}
+
+function viewProjectDetail(projectId) {
+  var group = (projectMgmtState.groups || []).find(function(item) { return item.id === projectId; });
+  if (!group) return;
+  Promise.all([
+    loadProjectMembers(projectId, true, true),
+    api('/api/project-release/overview').catch(function() { return { code: -1 }; })
+  ]).then(function(results) {
+    var members = Array.isArray(results[0]) ? results[0] : [];
+    var overview = results[1] && results[1].code === 0 ? results[1].data : null;
+    var body = ''
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">'
+      + '<div style="border:1px solid var(--border);border-radius:8px;padding:12px;">'
+      + '<div style="font-size:12px;color:var(--text-muted);">项目名称</div><div style="margin-top:6px;font-weight:600;">' + escapeHtml(group.groupName || '-') + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;">项目管理员</div><div style="margin-top:6px;">' + escapeHtml(group.adminUser || '未设置') + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;">创建时间</div><div style="margin-top:6px;">' + escapeHtml(fmtDateTime(group.createdAt)) + '</div>'
+      + '</div>'
+      + '<div style="border:1px solid var(--border);border-radius:8px;padding:12px;">'
+      + '<div style="font-size:12px;color:var(--text-muted);">成员摘要</div><div style="margin-top:6px;font-weight:600;">' + members.length + ' 名成员</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;">最近发布摘要</div><div style="margin-top:6px;">' + escapeHtml(overview ? ('平台共 ' + overview.online + ' 个对象已上线，今日发布 ' + overview.todayPublished + ' 次') : '暂无法获取发布概览') + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;">配额与隔离</div><div style="margin-top:6px;">V1 先展示规划字段，不做真实调度隔离。</div>'
+      + '</div>'
+      + '</div>'
+      + '<div style="margin-top:14px;border:1px solid var(--border);border-radius:8px;padding:12px;">'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">项目说明</div>'
+      + '<div style="line-height:1.8;color:var(--text-regular);">' + escapeHtml(group.description || '暂无说明。建议补充项目目标、数据范围与协作规则。') + '</div>'
+      + '</div>'
+      + '<div style="margin-top:14px;border:1px solid var(--border);border-radius:8px;padding:12px;">'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">成员列表</div>'
+      + (members.length ? members.map(function(member) {
+        return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--divider);">'
+          + '<span>' + escapeHtml(member.username || '-') + '</span>'
+          + '<span style="color:var(--text-muted);">' + escapeHtml(getRoleLabel(member.role)) + '</span>'
+          + '</div>';
+      }).join('') : '<div style="color:var(--text-muted);">暂无成员</div>')
+      + '</div>';
+    showModal('项目详情', body, '<button class="btn btn-primary" onclick="closeModal()">我知道了</button>', { width: 760 });
+  });
+}
+
+function focusProjectMembers(projectId) {
+  projectMgmtState.selectedProjectId = projectId;
+  var tabs = document.querySelectorAll('#viewProject .ops-sidebar .ops-sidebar-item');
+  if (tabs[1]) switchProjectTab(tabs[1], 'member');
+  renderProjectMemberProjectList();
+  loadProjectMembers(projectId, true);
+}
+
+function renderProjectMemberProjectList() {
+  var el = document.getElementById('projectMemberProjectList');
+  if (!el) return;
+  var groups = projectMgmtState.groups || [];
+  if (!groups.length) {
+    el.innerHTML = '<div style="padding:18px;color:var(--text-muted);">请先在“项目空间”中创建项目。</div>';
+    return;
+  }
+  el.innerHTML = groups.map(function(group) {
+    var active = group.id === projectMgmtState.selectedProjectId;
+    return '<div onclick="loadProjectMembers(' + group.id + ', true)" style="padding:12px 14px;border-bottom:1px solid var(--divider);cursor:pointer;background:' + (active ? 'var(--primary-light)' : '#fff') + ';">'
+      + '<div style="font-weight:' + (active ? '600' : '500') + ';color:' + (active ? 'var(--primary)' : 'var(--text-regular)') + ';">' + escapeHtml(group.groupName || ('项目 #' + group.id)) + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:6px;display:flex;justify-content:space-between;gap:12px;">'
+      + '<span>' + escapeHtml(group.adminUser || '未设置管理员') + '</span>'
+      + '<span>' + (group.memberCount || 0) + ' 人</span>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function loadProjectMembers(projectId, setActive, silent) {
+  if (setActive) projectMgmtState.selectedProjectId = projectId;
+  renderProjectMemberProjectList();
+  var content = document.getElementById('projectMemberContent');
+  if (content && !silent) content.innerHTML = '<div style="padding:24px;color:var(--text-muted);">正在加载项目成员...</div>';
+  return api('/api/group/' + projectId + '/members').then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '成员列表加载失败');
+    projectMgmtState.memberCache[projectId] = res.data || [];
+    var group = (projectMgmtState.groups || []).find(function(item) { return item.id === projectId; });
+    if (group) group.memberCount = (res.data || []).length;
+    renderProjectSpaces();
+    renderProjectMemberProjectList();
+    renderProjectMembers();
+    return res.data || [];
+  }).catch(function(err) {
+    if (content) content.innerHTML = renderEmptyState('成员列表加载失败', err.message || '请稍后重试。', '<button class="btn btn-primary btn-sm" onclick="loadProjectMembers(' + projectId + ', true)">重新加载</button>');
+    if (!silent) showToast('成员列表加载失败：' + (err.message || '未知错误'), 'error');
+    return [];
+  });
+}
+
+function renderProjectMembers() {
+  var titleEl = document.getElementById('projectMemberTitle');
+  var subtitleEl = document.getElementById('projectMemberSubtitle');
+  var content = document.getElementById('projectMemberContent');
+  if (!content) return;
+  var group = (projectMgmtState.groups || []).find(function(item) { return item.id === projectMgmtState.selectedProjectId; });
+  if (!group) {
+    if (titleEl) titleEl.textContent = '请选择项目';
+    if (subtitleEl) subtitleEl.textContent = '创建项目后即可维护成员与角色。';
+    content.innerHTML = renderEmptyState('暂无可管理项目', '请先创建项目空间，再进入成员权限页维护团队成员。', '<button class="btn btn-primary btn-sm" onclick="showProjectModal()">新建项目</button>');
+    return;
+  }
+  var members = projectMgmtState.memberCache[group.id] || [];
+  if (titleEl) titleEl.textContent = group.groupName || ('项目 #' + group.id);
+  if (subtitleEl) subtitleEl.textContent = '管理员：' + (group.adminUser || '未设置') + ' · 当前共 ' + members.length + ' 名成员';
+  if (!members.length) {
+    content.innerHTML = renderEmptyState('当前项目暂无成员', '可先添加项目管理员、开发成员或只读成员，支持后续直接改角色。', '<button class="btn btn-primary btn-sm" onclick="showProjectMemberModal()">添加第一个成员</button>');
+    return;
+  }
+  var rows = members.slice().sort(function(a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); }).map(function(member) {
+    var role = normalizeRole(member.role);
+    return '<tr>'
+      + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(member.username || '-') + '</td>'
+      + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">'
+      + '<select onchange="updateProjectMemberRole(' + member.id + ', this.value)" style="height:30px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;">'
+      + '<option value="owner"' + (role === 'owner' ? ' selected' : '') + '>项目管理员</option>'
+      + '<option value="developer"' + (role === 'developer' ? ' selected' : '') + '>开发成员</option>'
+      + '<option value="viewer"' + (role === 'viewer' ? ' selected' : '') + '>只读成员</option>'
+      + '</select></td>'
+      + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(fmtDateTime(member.createdAt)) + '</td>'
+      + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);text-align:right;">'
+      + '<button class="btn btn-sm" style="color:var(--error);border-color:rgba(255,77,79,.25);" onclick="removeProjectMember(' + member.id + ')">移除</button>'
+      + '</td></tr>';
+  }).join('');
+  content.innerHTML = '<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;">'
+    + '<table style="width:100%;border-collapse:collapse;">'
+    + '<thead><tr style="background:var(--bg-hover);text-align:left;color:var(--text-muted);font-size:12px;">'
+    + '<th style="padding:12px 14px;border-bottom:1px solid var(--divider);font-weight:600;">用户名</th>'
+    + '<th style="padding:12px 14px;border-bottom:1px solid var(--divider);font-weight:600;">角色</th>'
+    + '<th style="padding:12px 14px;border-bottom:1px solid var(--divider);font-weight:600;">加入时间</th>'
+    + '<th style="padding:12px 14px;border-bottom:1px solid var(--divider);font-weight:600;text-align:right;">操作</th>'
+    + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+
+function showProjectMemberModal() {
+  if (!projectMgmtState.selectedProjectId) {
+    showToast('请先选择项目空间', 'error');
+    return;
+  }
+  var body = ''
+    + '<div class="ds-form-row"><label>成员账号</label><input id="pmMemberUsername" placeholder="如：analyst.liu"></div>'
+    + '<div class="ds-form-row"><label>角色</label>'
+    + '<select id="pmMemberRole" style="flex:1;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;">'
+    + '<option value="owner">项目管理员</option>'
+    + '<option value="developer" selected>开发成员</option>'
+    + '<option value="viewer">只读成员</option>'
+    + '</select></div>'
+    + '<div style="font-size:12px;color:var(--text-muted);line-height:1.7;">V1 仅维护页面语义与协作流程，不强行落完整 RBAC 鉴权链路。</div>';
+  showModal('添加项目成员', body,
+    '<button class="btn" onclick="closeModal()">取消</button>'
+    + '<button class="btn btn-primary" onclick="saveProjectMember()">添加成员</button>',
+    { width: 560 });
+}
+
+function saveProjectMember() {
+  var groupId = projectMgmtState.selectedProjectId;
+  var username = (document.getElementById('pmMemberUsername').value || '').trim();
+  var role = document.getElementById('pmMemberRole').value;
+  if (!username) { showToast('请输入成员账号', 'error'); return; }
+  apiPost('/api/group/' + groupId + '/members', { username: username, role: role }).then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '添加成员失败');
+    closeModal();
+    showToast('成员已添加', 'success');
+    loadProjectMembers(groupId, true);
+  }).catch(function(err) {
+    showToast('添加成员失败：' + (err.message || '未知错误'), 'error');
+  });
+}
+
+function updateProjectMemberRole(memberId, role) {
+  var groupId = projectMgmtState.selectedProjectId;
+  var members = projectMgmtState.memberCache[groupId] || [];
+  var member = members.find(function(item) { return item.id === memberId; });
+  if (!member) return;
+  fetch('/api/group/' + groupId + '/members/' + memberId, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: member.username, role: role, createdAt: member.createdAt })
+  }).then(_handleResponse).then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '角色更新失败');
+    showToast('成员角色已更新', 'success');
+    loadProjectMembers(groupId, true, true);
+  }).catch(function(err) {
+    showToast('角色更新失败：' + (err.message || '未知错误'), 'error');
+    loadProjectMembers(groupId, true, true);
+  });
+}
+
+function removeProjectMember(memberId) {
+  var groupId = projectMgmtState.selectedProjectId;
+  var members = projectMgmtState.memberCache[groupId] || [];
+  var member = members.find(function(item) { return item.id === memberId; });
+  msgConfirm('移除项目成员', '确认移除成员“' + escapeHtml(member ? (member.username || '') : String(memberId)) + '”？').then(function(ok) {
+    if (!ok) return;
+    fetch('/api/group/' + groupId + '/members/' + memberId, { method: 'DELETE' }).then(_handleResponse).then(function(res) {
+      if (res.code !== 0) throw new Error(res.msg || '移除成员失败');
+      showToast('成员已移除', 'success');
+      loadProjectMembers(groupId, true);
+    }).catch(function(err) {
+      showToast('移除成员失败：' + (err.message || '未知错误'), 'error');
+    });
+  });
+}
+
+function refreshReleaseManagement() {
+  loadReleaseOverview();
+  loadReleaseList();
+}
+
+function loadReleaseOverview() {
+  var el = document.getElementById('projectReleaseOverview');
+  if (el) el.innerHTML = renderStatCard('加载中', '...', '正在汇总发布状态');
+  api('/api/project-release/overview').then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '发布概览加载失败');
+    projectMgmtState.releaseOverview = res.data || {};
+    renderReleaseOverview();
+  }).catch(function(err) {
+    if (el) el.innerHTML = renderEmptyState('发布概览加载失败', err.message || '请稍后重试。', '<button class="btn btn-primary btn-sm" onclick="loadReleaseOverview()">重试</button>');
+  });
+}
+
+function renderReleaseOverview() {
+  var el = document.getElementById('projectReleaseOverview');
+  if (!el) return;
+  var data = projectMgmtState.releaseOverview || {};
+  el.innerHTML = [
+    renderStatCard('对象总数', data.total || 0, '脚本 + 同步任务统一纳管'),
+    renderStatCard('已上线', data.online || 0, '当前处于运行状态的发布对象'),
+    renderStatCard('未上线', data.offline || 0, '待发布或已下线对象'),
+    renderStatCard('今日发布', data.todayPublished || 0, '按上线版本统计'),
+    renderStatCard('最近失败', data.recentFailed || 0, '最近 7 天失败执行记录')
+  ].join('');
+}
+
+function loadReleaseList() {
+  var listEl = document.getElementById('projectReleaseList');
+  if (listEl) listEl.innerHTML = '<div style="padding:24px;color:var(--text-muted);">正在加载发布对象...</div>';
+  var keyword = encodeURIComponent((document.getElementById('releaseKeywordInput') || {}).value || '');
+  var type = encodeURIComponent((document.getElementById('releaseTypeFilter') || {}).value || '');
+  var status = encodeURIComponent((document.getElementById('releaseStatusFilter') || {}).value || '');
+  api('/api/project-release/list?keyword=' + keyword + '&type=' + type + '&status=' + status).then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '发布列表加载失败');
+    projectMgmtState.releaseList = res.data || [];
+    renderReleaseList();
+  }).catch(function(err) {
+    if (listEl) listEl.innerHTML = renderEmptyState('发布对象加载失败', err.message || '请稍后重试。', '<button class="btn btn-primary btn-sm" onclick="loadReleaseList()">重新加载</button>');
+  });
+}
+
+function renderReleaseList() {
+  var listEl = document.getElementById('projectReleaseList');
+  if (!listEl) return;
+  var rows = projectMgmtState.releaseList || [];
+  if (!rows.length) {
+    listEl.innerHTML = renderEmptyState('暂无发布对象', '当前没有符合筛选条件的脚本或同步任务。', '<button class="btn btn-primary btn-sm" onclick="refreshReleaseManagement()">刷新列表</button>');
+    return;
+  }
+  listEl.innerHTML = '<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;">'
+    + '<table style="width:100%;border-collapse:collapse;">'
+    + '<thead><tr style="background:var(--bg-hover);text-align:left;color:var(--text-muted);font-size:12px;">'
+    + ['对象名称','类型','所属项目','当前状态','调度模式','最近发布时间','发布人','操作'].map(function(col, idx) {
+      return '<th style="padding:12px 14px;border-bottom:1px solid var(--divider);font-weight:600;' + (idx === 7 ? 'text-align:right;' : '') + '">' + col + '</th>';
+    }).join('')
+    + '</tr></thead><tbody>'
+    + rows.map(function(row) {
+      var isOnline = String(row.status || '').toLowerCase() === 'online';
+      var typeLabel = row.type === 'script' ? '脚本任务' : '同步任务';
+      var modeLabel = String(row.mode || '').toUpperCase() === 'DS' ? 'DS 调度' : '本地调度';
+      return '<tr>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">'
+        + '<div style="font-weight:600;color:var(--text-primary);">' + escapeHtml(row.name || '-') + '</div>'
+        + '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">' + escapeHtml(row.description || '-') + '</div>'
+        + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(typeLabel) + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(row.projectName || '未关联项目') + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + statusChip(isOnline ? '已上线' : '未上线', isOnline ? 'success' : 'warning') + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(modeLabel) + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(fmtDateTime(row.lastPublishedAt || row.updatedAt)) + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(row.lastPublishedBy || '-') + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);text-align:right;">'
+        + '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">'
+        + '<button class="btn btn-sm" onclick="viewReleaseDetail(&#39;' + row.type + '&#39;,' + row.id + ')">查看详情</button>'
+        + '<button class="btn btn-sm" onclick="openReleaseObject(&#39;' + row.type + '&#39;,' + row.id + ')">进入对象</button>'
+        + '<button class="btn btn-sm ' + (isOnline ? '' : 'btn-primary') + '" onclick="toggleReleaseStatus(&#39;' + row.type + '&#39;,' + row.id + ',&#39;' + row.mode + '&#39;,' + isOnline + ')">' + (isOnline ? '下线' : '上线') + '</button>'
+        + '</div></td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
+function viewReleaseDetail(type, id) {
+  api('/api/project-release/' + type + '/' + id + '/detail').then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '详情加载失败');
+    var data = res.data || {};
+    var basic = data.basic || {};
+    var versions = data.versions || [];
+    var executions = data.executions || [];
+    var risks = data.risks || [];
+    var body = ''
+      + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">'
+      + '<div style="border:1px solid var(--border);border-radius:8px;padding:12px;">'
+      + '<div style="font-size:12px;color:var(--text-muted);">名称</div><div style="margin-top:6px;font-weight:600;">' + escapeHtml(basic.name || '-') + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;">类型</div><div style="margin-top:6px;">' + escapeHtml(type === 'script' ? '脚本任务' : '同步任务') + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;">调度模式</div><div style="margin-top:6px;">' + escapeHtml(String(basic.mode || '').toUpperCase() === 'DS' ? 'DS 调度' : '本地调度') + '</div>'
+      + '</div>'
+      + '<div style="border:1px solid var(--border);border-radius:8px;padding:12px;">'
+      + '<div style="font-size:12px;color:var(--text-muted);">当前状态</div><div style="margin-top:6px;">' + statusChip(String(basic.status || '').toLowerCase() === 'online' ? '已上线' : '未上线', String(basic.status || '').toLowerCase() === 'online' ? 'success' : 'warning') + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;">最近发布时间</div><div style="margin-top:6px;">' + escapeHtml(fmtDateTime(basic.lastPublishedAt || basic.updatedAt)) + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;">风险提示</div><div style="margin-top:6px;line-height:1.7;">' + escapeHtml((risks || []).join('； ')) + '</div>'
+      + '</div></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;">'
+      + '<div style="border:1px solid var(--border);border-radius:8px;padding:12px;max-height:260px;overflow:auto;">'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">发布历史</div>'
+      + (versions.length ? versions.map(function(v) {
+        return '<div style="padding:8px 0;border-bottom:1px solid var(--divider);">'
+          + '<div style="display:flex;justify-content:space-between;gap:8px;">'
+          + '<strong>' + escapeHtml(v.versionType || 'save') + '</strong>'
+          + '<span style="color:var(--text-muted);">' + escapeHtml(fmtDateTime(v.committedAt)) + '</span>'
+          + '</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">' + escapeHtml(v.versionName || ('版本 #' + v.id)) + ' · 提交人：' + (v.committedBy || 'system') + '</div></div>';
+      }).join('') : '<div style="color:var(--text-muted);">暂无版本记录</div>')
+      + '</div>'
+      + '<div style="border:1px solid var(--border);border-radius:8px;padding:12px;max-height:260px;overflow:auto;">'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">最近运行</div>'
+      + (executions.length ? executions.map(function(exec) {
+        return '<div style="padding:8px 0;border-bottom:1px solid var(--divider);">'
+          + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">'
+          + statusChip(exec.status || '-', String(exec.status || '').toUpperCase() === 'FAILED' ? 'error' : String(exec.status || '').toUpperCase() === 'RUNNING' ? 'primary' : 'success')
+          + '<span style="color:var(--text-muted);font-size:12px;">' + escapeHtml(fmtDateTime(exec.startTime)) + '</span>'
+          + '</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;line-height:1.7;">'
+          + '执行人：' + escapeHtml(exec.executor || 'system') + ' · 结束：' + escapeHtml(fmtDateTime(exec.endTime))
+          + (exec.log ? ' · 日志：' + escapeHtml(String(exec.log).slice(0, 60)) : '')
+          + '</div></div>';
+      }).join('') : '<div style="color:var(--text-muted);">暂无执行记录</div>')
+      + '</div></div>';
+    showModal('发布详情', body, '<button class="btn btn-primary" onclick="closeModal()">关闭</button>', { width: 860 });
+  }).catch(function(err) {
+    showToast('发布详情加载失败：' + (err.message || '未知错误'), 'error');
+  });
+}
+
+function toggleReleaseStatus(type, id, mode, isOnline) {
+  var actionText = isOnline ? '下线' : '上线';
+  msgConfirm('确认' + actionText, '确认对该' + (type === 'script' ? '脚本' : '同步任务') + '执行' + actionText + '操作？').then(function(ok) {
+    if (!ok) return;
+    var normalizedMode = String(mode || '').toUpperCase() === 'DS' ? 'DS' : 'LOCAL';
+    var endpoint = '';
+    if (type === 'script') {
+      endpoint = isOnline ? (normalizedMode === 'DS' ? '/api/scheduler/offline/' : '/api/scheduler/local-offline/') : (normalizedMode === 'DS' ? '/api/scheduler/online/' : '/api/scheduler/local-online/');
+    } else {
+      endpoint = isOnline ? (normalizedMode === 'DS' ? '/api/scheduler/sync-offline/' : '/api/scheduler/sync-local-offline/') : (normalizedMode === 'DS' ? '/api/scheduler/sync-online/' : '/api/scheduler/sync-local-online/');
+    }
+    fetch(endpoint + id, { method: 'POST' }).then(_handleResponse).then(function(res) {
+      if (res.code !== 0) throw new Error(res.msg || (actionText + '失败'));
+      showToast(actionText + '成功', 'success');
+      refreshReleaseManagement();
+    }).catch(function(err) {
+      showToast(actionText + '失败：' + (err.message || '未知错误'), 'error');
+    });
+  });
+}
+
+function openReleaseObject(type, id) {
+  var hash = '#/develop';
+  if (location.hash !== hash) history.pushState(null, '', hash);
+  navigateTo('develop');
+  if (type === 'script') {
+    loadScripts();
+    openScriptById(id);
+    return;
+  }
+  api('/api/script/sync-task/' + id).then(function(res) {
+    if (res.code !== 0 || !res.data) throw new Error(res.msg || '同步任务不存在');
+    var task = res.data;
+    openSyncTask({ classList: { add: function() {} } }, id, task.taskName || ('同步任务 #' + id), task.sourceDb || '', task.sourceTable || '', task.syncMode || 'df', task.sourceDsId || '');
+  }).catch(function(err) {
+    showToast('无法打开同步任务：' + (err.message || '未知错误'), 'error');
+  });
+}
+
+function initSettingsManagement() {
+  if (!settingsMgmtState.loaded) settingsMgmtState.loaded = true;
+  loadAdminProfile();
+  loadSecuritySettings();
+  refreshSystemMonitor();
+}
+
+function loadAdminProfile() {
+  var summary = document.getElementById('settingsUserSummary');
+  if (summary) summary.innerHTML = renderStatCard('加载中', '...', '正在读取管理员配置');
+  api('/api/system/admin-profile').then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '管理员配置加载失败');
+    settingsMgmtState.adminProfile = res.data || {};
+    renderAdminProfile();
+  }).catch(function(err) {
+    if (summary) summary.innerHTML = renderEmptyState('管理员配置加载失败', err.message || '请稍后重试。', '<button class="btn btn-primary btn-sm" onclick="loadAdminProfile()">重新加载</button>');
+  });
+}
+
+function renderAdminProfile() {
+  var data = settingsMgmtState.adminProfile || {};
+  var summary = document.getElementById('settingsUserSummary');
+  if (summary) {
+    summary.innerHTML = [
+      renderStatCard('认证状态', data.authEnabled ? '已启用' : '未启用', data.mode || ''),
+      renderStatCard('管理员账号', data.username || '-', data.sessionHint || ''),
+      renderStatCard('密码状态', data.passwordConfigured ? '已设置' : '未设置', '未设置时可作为本地轻量模式使用'),
+      renderStatCard('最近更新时间', fmtDateTime(data.updatedAt), '修改管理员资料或密码后自动更新')
+    ].join('');
+  }
+  var usernameEl = document.getElementById('adminProfileUsername');
+  var authEl = document.getElementById('adminProfileAuthEnabled');
+  var hintEl = document.getElementById('adminProfileHint');
+  if (usernameEl) usernameEl.value = data.username || '';
+  if (authEl) authEl.checked = !!data.authEnabled;
+  if (hintEl) hintEl.textContent = data.sessionHint || '当前用于说明单管理员模式下的登录与会话策略。';
+}
+
+function saveAdminProfile() {
+  var body = {
+    username: (document.getElementById('adminProfileUsername').value || '').trim(),
+    authEnabled: !!document.getElementById('adminProfileAuthEnabled').checked
+  };
+  if (!body.username) { showToast('请输入管理员账号', 'error'); return; }
+  apiPost('/api/system/admin-profile', body).then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '保存失败');
+    settingsMgmtState.adminProfile = res.data || {};
+    renderAdminProfile();
+    showToast('管理员配置已保存', 'success');
+  }).catch(function(err) {
+    showToast('管理员配置保存失败：' + (err.message || '未知错误'), 'error');
+  });
+}
+
+function saveAdminPassword() {
+  var password = (document.getElementById('adminProfilePassword').value || '').trim();
+  if (!password) { showToast('请输入新密码', 'error'); return; }
+  apiPost('/api/system/admin-profile/password', { password: password }).then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '密码更新失败');
+    settingsMgmtState.adminProfile = res.data || {};
+    renderAdminProfile();
+    document.getElementById('adminProfilePassword').value = '';
+    showToast('管理员密码已更新', 'success');
+  }).catch(function(err) {
+    showToast('密码更新失败：' + (err.message || '未知错误'), 'error');
+  });
+}
+
+function loadSecuritySettings() {
+  var summary = document.getElementById('settingsSecuritySummary');
+  if (summary) summary.innerHTML = renderStatCard('加载中', '...', '正在读取安全设置');
+  api('/api/system/security-settings').then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '安全设置加载失败');
+    settingsMgmtState.security = res.data || {};
+    renderSecuritySettings();
+  }).catch(function(err) {
+    if (summary) summary.innerHTML = renderEmptyState('安全设置加载失败', err.message || '请稍后重试。', '<button class="btn btn-primary btn-sm" onclick="loadSecuritySettings()">重新加载</button>');
+  });
+}
+
+function renderSecuritySettings() {
+  var data = settingsMgmtState.security || {};
+  var summary = document.getElementById('settingsSecuritySummary');
+  if (summary) {
+    summary.innerHTML = [
+      renderStatCard('认证密码', data.authPasswordConfigured ? '已配置' : '未配置', '管理员密码状态'),
+      renderStatCard('AI Key', data.aiConfigReady ? '已配置' : '未配置', 'AI 配置是否可用'),
+      renderStatCard('Hive 密码', data.hivePasswordConfigured ? '已配置' : '未配置', '数据源敏感配置状态'),
+      renderStatCard('风险说明', 'V1', data.riskHint || '')
+    ].join('');
+  }
+  var checkMap = {
+    securityHighRiskConfirm: !!data.highRiskConfirm,
+    securityShowAuditHint: !!data.showAuditHint,
+    securityMaskSensitiveConfig: !!data.maskSensitiveConfig,
+    securityWebsocketEnabled: !!data.websocketEnabled
+  };
+  Object.keys(checkMap).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.checked = checkMap[id];
+  });
+  var statusEl = document.getElementById('securityConfigStatus');
+  if (statusEl) {
+    statusEl.innerHTML = [
+      ['管理员密码', data.authPasswordConfigured],
+      ['Hive 凭证', data.hivePasswordConfigured],
+      ['AI API Key', data.aiConfigReady],
+      ['实时推送', data.websocketEnabled]
+    ].map(function(item) {
+      return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--divider);border-radius:8px;background:var(--bg-hover);">'
+        + '<span>' + escapeHtml(item[0]) + '</span>'
+        + statusChip(item[1] ? '已就绪' : '未就绪', item[1] ? 'success' : 'warning')
+        + '</div>';
+    }).join('');
+  }
+}
+
+function saveSecuritySettings() {
+  var body = {
+    highRiskConfirm: !!document.getElementById('securityHighRiskConfirm').checked,
+    showAuditHint: !!document.getElementById('securityShowAuditHint').checked,
+    maskSensitiveConfig: !!document.getElementById('securityMaskSensitiveConfig').checked,
+    websocketEnabled: !!document.getElementById('securityWebsocketEnabled').checked
+  };
+  apiPost('/api/system/security-settings', body).then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '安全设置保存失败');
+    settingsMgmtState.security = res.data || {};
+    renderSecuritySettings();
+    showToast('安全设置已保存', 'success');
+  }).catch(function(err) {
+    showToast('安全设置保存失败：' + (err.message || '未知错误'), 'error');
+  });
+}
+
+function refreshSystemMonitor() {
+  loadSystemMonitorSummary();
+  loadRecentFailures();
+  loadRecentActivities();
+}
+
+function loadSystemMonitorSummary() {
+  var el = document.getElementById('systemMonitorSummary');
+  if (el) el.innerHTML = renderStatCard('加载中', '...', '正在汇总平台状态');
+  api('/api/system-monitor/summary').then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '系统监控加载失败');
+    settingsMgmtState.monitorSummary = res.data || {};
+    renderSystemMonitorSummary();
+  }).catch(function(err) {
+    if (el) el.innerHTML = renderEmptyState('系统监控加载失败', err.message || '请稍后重试。', '<button class="btn btn-primary btn-sm" onclick="loadSystemMonitorSummary()">重新加载</button>');
+  });
+}
+
+function renderSystemMonitorSummary() {
+  var data = settingsMgmtState.monitorSummary || {};
+  var stats = data.stats || {};
+  var services = data.services || [];
+  var el = document.getElementById('systemMonitorSummary');
+  if (el) {
+    el.innerHTML = [
+      renderStatCard('平台状态', data.healthStatus === 'healthy' ? '健康' : data.healthStatus === 'warning' ? '告警' : '降级', '失败任务与服务在线情况综合判断'),
+      renderStatCard('已上线任务', stats.onlineCount || 0, '脚本与同步任务统一统计'),
+      renderStatCard('今日执行', stats.todayExec || 0, '默认统计最近调度日的执行总数'),
+      renderStatCard('今日失败', stats.todayFailed || 0, '用于快速发现调度异常'),
+      renderStatCard('运行中', data.runningCount || 0, '当前处于运行态的任务'),
+      renderStatCard('在线服务', (data.aliveServices || 0) + '/' + (data.totalServices || services.length || 0), '未连接服务会明确标记不可用')
+    ].join('');
+  }
+  var servicesEl = document.getElementById('systemMonitorServices');
+  if (servicesEl) {
+    if (!services.length) {
+      servicesEl.innerHTML = '<div style="color:var(--text-muted);">暂无服务健康数据</div>';
+    } else {
+      servicesEl.innerHTML = services.map(function(service) {
+        return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--divider);">'
+          + '<div><div style="font-weight:500;">' + escapeHtml(service.name || '-') + '</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">端口 ' + escapeHtml(String(service.port || '-')) + ' · ' + escapeHtml(service.desc || '') + '</div></div>'
+          + statusChip(service.alive ? '在线' : '未连接', service.alive ? 'success' : 'warning')
+          + '</div>';
+      }).join('');
+    }
+  }
+}
+
+function loadRecentFailures() {
+  var el = document.getElementById('systemMonitorFailures');
+  if (el) el.innerHTML = '<div style="color:var(--text-muted);">正在加载最近异常...</div>';
+  api('/api/system-monitor/recent-failures').then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '最近异常加载失败');
+    settingsMgmtState.recentFailures = res.data || [];
+    renderRecentFailures();
+  }).catch(function(err) {
+    if (el) el.innerHTML = '<div style="color:var(--error);">最近异常加载失败：' + escapeHtml(err.message || '未知错误') + '</div>';
+  });
+}
+
+function renderRecentFailures() {
+  var el = document.getElementById('systemMonitorFailures');
+  if (!el) return;
+  var rows = settingsMgmtState.recentFailures || [];
+  if (!rows.length) {
+    el.innerHTML = '<div style="color:var(--text-muted);">最近没有失败记录，或当前环境尚未产生异常。</div>';
+    return;
+  }
+  el.innerHTML = rows.slice(0, 10).map(function(item) {
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--divider);">'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">'
+      + statusChip(item.status || 'FAILED', 'error')
+      + '<span style="font-size:12px;color:var(--text-muted);">' + escapeHtml(fmtDateTime(item.startTime)) + '</span>'
+      + '</div><div style="font-size:12px;color:var(--text-muted);line-height:1.7;margin-top:6px;">'
+      + '任务类型：' + escapeHtml(item.taskType || '-') + ' · 执行人：' + escapeHtml(item.executor || 'system')
+      + (item.log ? ' · 日志：' + escapeHtml(String(item.log).slice(0, 60)) : '')
+      + '</div></div>';
+  }).join('');
+}
+
+function loadRecentActivities() {
+  var el = document.getElementById('systemMonitorActivities');
+  if (el) el.innerHTML = '<div style="color:var(--text-muted);">正在加载最近活动...</div>';
+  api('/api/system-monitor/recent-activities').then(function(res) {
+    if (res.code !== 0) throw new Error(res.msg || '最近活动加载失败');
+    settingsMgmtState.recentActivities = res.data || [];
+    renderRecentActivities();
+  }).catch(function(err) {
+    if (el) el.innerHTML = '<div style="color:var(--error);">最近活动加载失败：' + escapeHtml(err.message || '未知错误') + '</div>';
+  });
+}
+
+function renderRecentActivities() {
+  var el = document.getElementById('systemMonitorActivities');
+  if (!el) return;
+  var rows = settingsMgmtState.recentActivities || [];
+  if (!rows.length) {
+    el.innerHTML = '<div style="color:var(--text-muted);">当前暂无执行活动记录。</div>';
+    return;
+  }
+  el.innerHTML = '<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">'
+    + '<table style="width:100%;border-collapse:collapse;">'
+    + '<thead><tr style="background:var(--bg-hover);text-align:left;color:var(--text-muted);font-size:12px;">'
+    + ['状态','任务类型','触发方式','开始时间','结束时间','执行人'].map(function(col) {
+      return '<th style="padding:12px 14px;border-bottom:1px solid var(--divider);font-weight:600;">' + col + '</th>';
+    }).join('') + '</tr></thead><tbody>'
+    + rows.slice(0, 20).map(function(item) {
+      var tone = String(item.status || '').toUpperCase() === 'FAILED' ? 'error' : String(item.status || '').toUpperCase() === 'RUNNING' ? 'primary' : 'success';
+      return '<tr>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + statusChip(item.status || '-', tone) + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(item.taskType || '-') + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(item.triggerType || '-') + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(fmtDateTime(item.startTime)) + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(fmtDateTime(item.endTime)) + '</td>'
+        + '<td style="padding:12px 14px;border-bottom:1px solid var(--divider);">' + escapeHtml(item.executor || 'system') + '</td>'
+        + '</tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
 // ===== 项目管理 tab 切换 =====
 function switchProjectTab(el, tab) {
   el.parentElement.querySelectorAll('.ops-sidebar-item').forEach(function(t) { t.classList.remove('active'); });
@@ -12154,7 +14092,7 @@ function parseRoute() {
   // 解析 #/xxx 格式，兼容旧的 #xxx 和 #/dev → develop 映射
   var hash = location.hash.replace(/^#\/?/, '');
   // Backward compatibility: map old route names
-  var aliasMap = { 'dev': 'develop', 'datamap': 'catalog', 'ops': 'operations' };
+  var aliasMap = { 'dev': 'develop', 'datamap': 'catalog', 'ops': 'operations', 'aiq': 'ai-query', 'aiquery': 'ai-query' };
   if (aliasMap[hash]) hash = aliasMap[hash];
   return ROUTES[hash] ? hash : 'home';
 }
@@ -12503,15 +14441,26 @@ function closeAiScriptNameModal() {
 <script>
 // 动态加载 SockJS + Stomp
 (function() {
+  window.__datanoteWsDepsReady = false;
+  window.__datanoteWsDepsFailed = false;
+  window.__datanoteWsDepsFailureReason = '';
+
+  function markWsDepsFailed(reason) {
+    window.__datanoteWsDepsFailed = true;
+    window.__datanoteWsDepsFailureReason = reason || '未知原因';
+    console.info('[WS] 实时推送依赖未加载，已跳过初始化：' + window.__datanoteWsDepsFailureReason);
+  }
+
   function loadScript(url, cb) {
     var s = document.createElement('script');
     s.src = url;
     s.onload = cb || function(){};
-    s.onerror = function() { console.warn('加载失败: ' + url); };
+    s.onerror = function() { markWsDepsFailed(url); };
     document.head.appendChild(s);
   }
   loadScript('https://unpkg.com/sockjs-client@1.6.1/dist/sockjs.min.js', function() {
     loadScript('https://unpkg.com/stompjs@2.3.3/lib/stomp.min.js', function() {
+      window.__datanoteWsDepsReady = true;
       if (typeof initWebSocket === 'function') initWebSocket();
     });
   });
@@ -12522,10 +14471,31 @@ function closeAiScriptNameModal() {
   var wsConnected = false;
   var stompClient = null;
   var reconnectTimer = null;
+  var wsDisabled = false;
+
+  function scheduleReconnect(delay) {
+    if (reconnectTimer || wsDisabled) return;
+    reconnectTimer = setTimeout(function() {
+      reconnectTimer = null;
+      connectWebSocket();
+    }, delay || 5000);
+  }
 
   function connectWebSocket() {
-    if (wsConnected) return;
-    if (typeof SockJS === 'undefined') { console.warn('[WS] SockJS 未加载，WebSocket 功能不可用'); return; }
+    if (wsConnected || wsDisabled) return;
+    if (window.__datanoteWsDepsFailed) {
+      wsDisabled = true;
+      return;
+    }
+    if (!window.__datanoteWsDepsReady) {
+      scheduleReconnect(800);
+      return;
+    }
+    if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') {
+      wsDisabled = true;
+      console.info('[WS] 实时推送依赖不可用，已跳过初始化');
+      return;
+    }
     try {
       var socket = new SockJS('/ws');
       stompClient = Stomp.over(socket);
@@ -12567,11 +14537,11 @@ function closeAiScriptNameModal() {
       }, function() {
         wsConnected = false;
         console.log('[WS] Disconnected, retry in 5s');
-        reconnectTimer = setTimeout(connectWebSocket, 5000);
+        scheduleReconnect(5000);
       });
     } catch (e) {
       console.log('[WS] Connection failed:', e);
-      reconnectTimer = setTimeout(connectWebSocket, 5000);
+      scheduleReconnect(5000);
     }
   }
 

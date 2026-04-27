@@ -6918,6 +6918,10 @@ window.addEventListener('hashchange', navigateByHash);
 
   function connectWebSocket() {
     if (wsConnected) return;
+    if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') {
+      console.info('[WS] 实时推送依赖未加载，已跳过初始化');
+      return;
+    }
     try {
       var socket = new SockJS('/ws');
       stompClient = Stomp.over(socket);

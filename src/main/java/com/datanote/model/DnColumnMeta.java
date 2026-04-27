@@ -13,7 +13,11 @@ public class DnColumnMeta {
     @TableId(type = IdType.AUTO)
     private Long id;
     private Long tableMetaId;
+    private Integer ordinalPosition;
     private String columnName;
+    private String dataType;
+    private String isNullable;
+    private String columnComment;
     private String businessName;
     private String businessDesc;
     private String tags;

@@ -96,6 +96,20 @@ public class GroupController {
     }
 
     /**
+     * 更新分组成员角色
+     */
+    @Operation(summary = "更新分组成员")
+    @PutMapping("/{groupId}/members/{memberId}")
+    public R<DnGroupMember> updateMember(@PathVariable Long groupId,
+                                         @PathVariable Long memberId,
+                                         @RequestBody DnGroupMember member) {
+        member.setId(memberId);
+        member.setGroupId(groupId);
+        memberMapper.updateById(member);
+        return R.ok(memberMapper.selectById(memberId));
+    }
+
+    /**
      * 移除分组成员
      */
     @Operation(summary = "移除分组成员")

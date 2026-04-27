@@ -106,6 +106,12 @@ public class ScriptController {
         return R.ok(scriptService.saveSyncTask(task));
     }
 
+    @Operation(summary = "根据ID查询同步任务")
+    @GetMapping("/sync-task/{id}")
+    public R<DnSyncTask> getSyncTaskById(@PathVariable Long id) {
+        return R.ok(scriptService.getSyncTaskById(id));
+    }
+
     @Operation(summary = "删除同步任务")
     @DeleteMapping("/sync-task/{id}")
     public R<String> deleteSyncTask(@PathVariable Long id) {

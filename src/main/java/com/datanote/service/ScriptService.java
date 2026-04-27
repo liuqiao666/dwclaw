@@ -107,6 +107,10 @@ public class ScriptService {
         return scriptMapper.selectById(id);
     }
 
+    public DnSyncTask getSyncTaskById(Long id) {
+        return syncTaskMapper.selectById(id);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public DnScript save(DnScript script) {
         if (script.getId() != null) {

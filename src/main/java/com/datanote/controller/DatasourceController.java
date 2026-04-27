@@ -15,11 +15,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 数据源管理 Controller
@@ -129,11 +128,12 @@ public class DatasourceController {
                     pwd = CryptoUtil.decryptSafe(old.getPassword(), cryptoKey);
                 }
             }
-            String url = "jdbc:mysql://" + ds.getHost() + ":" + ds.getPort()
-                    + "/?useSSL=false&allowPublicKeyRetrieval=true&connectTimeout=3000";
-            try (Connection conn = DriverManager.getConnection(url, ds.getUsername(), pwd)) {
-                return R.ok("连接成功");
+            String type = normalizeType(ds.getType());
+            if (isPostgresLike(type) && (ds.getDatabaseName() == null || ds.getDatabaseName().trim().isEmpty())) {
+                return R.fail("Hologres 数据源需要填写数据库名");
             }
+            metadataService.getDatabasesByConnection(type, ds.getHost(), resolvePort(ds), ds.getDatabaseName(), ds.getUsername(), pwd);
+            return R.ok("连接成功");
         } catch (SQLException e) {
             log.error("测试数据源连接失败", e);
             return R.fail("连接失败，请检查数据源配置");
@@ -148,7 +148,8 @@ public class DatasourceController {
     public R<List<String>> databases(@PathVariable Long id) {
         try {
             DnDatasource ds = requireDatasource(id);
-            return R.ok(metadataService.getDatabasesByConnection(ds.getHost(), ds.getPort(), ds.getUsername(), ds.getPassword()));
+            return R.ok(metadataService.getDatabasesByConnection(
+                    ds.getType(), ds.getHost(), resolvePort(ds), ds.getDatabaseName(), ds.getUsername(), ds.getPassword()));
         } catch (SQLException e) {
             log.error("获取数据库列表失败, datasourceId={}", id, e);
             return R.fail("获取数据库列表失败");
@@ -163,7 +164,8 @@ public class DatasourceController {
     public R<List<String>> tables(@PathVariable Long id, @RequestParam String db) {
         try {
             DnDatasource ds = requireDatasource(id);
-            return R.ok(metadataService.getTablesByConnection(ds.getHost(), ds.getPort(), ds.getUsername(), ds.getPassword(), db));
+            return R.ok(metadataService.getTablesByConnection(
+                    ds.getType(), ds.getHost(), resolvePort(ds), ds.getDatabaseName(), ds.getUsername(), ds.getPassword(), db));
         } catch (SQLException e) {
             log.error("获取表列表失败, datasourceId={}, db={}", id, db, e);
             return R.fail("获取表列表失败");
@@ -178,7 +180,8 @@ public class DatasourceController {
     public R<List<ColumnInfo>> columns(@PathVariable Long id, @RequestParam String db, @RequestParam String table) {
         try {
             DnDatasource ds = requireDatasource(id);
-            return R.ok(metadataService.getColumnsByConnection(ds.getHost(), ds.getPort(), ds.getUsername(), ds.getPassword(), db, table));
+            return R.ok(metadataService.getColumnsByConnection(
+                    ds.getType(), ds.getHost(), resolvePort(ds), ds.getDatabaseName(), ds.getUsername(), ds.getPassword(), db, table));
         } catch (SQLException e) {
             log.error("获取字段列表失败, datasourceId={}, db={}, table={}", id, db, table, e);
             return R.fail("获取字段列表失败");
@@ -192,6 +195,28 @@ public class DatasourceController {
         }
         ds.setPassword(CryptoUtil.decryptSafe(ds.getPassword(), cryptoKey));
         return ds;
+    }
+
+    private int resolvePort(DnDatasource ds) {
+        if (ds.getPort() != null && ds.getPort() > 0) {
+            return ds.getPort();
+        }
+        return isPostgresLike(ds.getType()) ? 80 : 3306;
+    }
+
+    private boolean isPostgresLike(String type) {
+        return "postgresql".equals(normalizeType(type));
+    }
+
+    private String normalizeType(String type) {
+        if (type == null || type.trim().isEmpty()) {
+            return "mysql";
+        }
+        String normalized = type.trim().toLowerCase(Locale.ROOT);
+        if (normalized.contains("hologres") || normalized.contains("postgres")) {
+            return "postgresql";
+        }
+        return "mysql";
     }
 
 }

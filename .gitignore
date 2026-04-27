@@ -32,3 +32,10 @@ src/main/resources/application-local.yml
 # Runtime data
 data/
 logs/
+
+# Local tools / snapshots
+.local/
+metadata_snapshots/
+src/main/resources/static/ai_query_metadata.json
+*.mv.db
+*.trace.db
